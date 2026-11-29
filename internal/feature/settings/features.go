@@ -26,6 +26,7 @@ func featuresPage() *sharedshell.Page {
 		return []sharedsettings.Feature{
 			{Key: "features.sendspin", On: c.Sendspin.Enabled, Set: sendspin.Get().SetEnabled},
 			{Key: "features.cast", On: c.Cast.Receiver, Set: chromecast.Get().SetReceiver},
+			{Key: "features.dial", Page: func() sharedshell.View { return dialPage() }},
 			{Key: "features.airplay", Page: func() sharedshell.View { return airplayPage() }},
 			{Key: "call.settings", Page: func() sharedshell.View { return callsPage() }},
 			{Key: "features.proxy", On: c.Bluetooth.Proxy, Set: bluetooth.Get().SetProxy},
@@ -50,6 +51,10 @@ func featuresPage() *sharedshell.Page {
 			},
 		}
 	}, shell.Get().Push)
+}
+
+func dialPage() *sharedshell.Page {
+	return sharedsettings.ServicePage(say.T("features.dial"), chromecast.Dial().Settings())
 }
 
 func airplayPage() *sharedshell.Page {

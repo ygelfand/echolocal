@@ -10,6 +10,8 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
 	"github.com/ygelfand/libcountertop/pkg/media/cast/engine"
 	castpreferences "github.com/ygelfand/libcountertop/pkg/media/cast/preferences"
+	"github.com/ygelfand/libcountertop/pkg/media/cast/protocols/youtube"
+	"github.com/ygelfand/libcountertop/pkg/media/cast/protocols/youtube/unplugged"
 	"github.com/ygelfand/libcountertop/pkg/media/cast/protocols/webreceiver"
 	"github.com/ygelfand/libcountertop/pkg/media/castreceiver"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
@@ -46,6 +48,8 @@ func needs() []sharedcomponent.Option {
 }
 
 func helper() *surface.Client { return display.Get().Helper() }
+
+func youtubeTV() youtube.TV { return unplugged.TV(helper) }
 
 func notice() func(title, body string) {
 	return func(title, body string) { message.Get().Quiet(title, body, castreceiver.NoticeFor) }

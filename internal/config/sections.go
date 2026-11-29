@@ -19,6 +19,7 @@ var (
 	NetworkSection    = sections.Network
 	CallSection       = sections.Call
 	CastSection       = sections.Cast
+	DialSection       = sections.Dial
 	HomeSection       = sections.Home
 	PosterSection     = sections.Poster
 	PhotosSection     = sections.Photos

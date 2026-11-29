@@ -7,6 +7,7 @@ import (
 
 	"github.com/ygelfand/libcountertop/pkg/assistant/arbitration"
 	"github.com/ygelfand/libcountertop/pkg/media/broadcast"
+	"github.com/ygelfand/libcountertop/pkg/media/dial"
 	shared "github.com/ygelfand/libcountertop/pkg/network/discovery"
 	sharedpeer "github.com/ygelfand/libcountertop/pkg/network/peer"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
@@ -35,8 +36,16 @@ func (identity) Self() sharedpeer.Peer {
 		Port:        web.Port,
 		Secure:      web.SecurePort,
 		Arbitration: arbitrationPort(),
+		Dial:        dialPort(),
 		Host:        layout.Slug(config.Get().Device.Name),
 	}
+}
+
+func dialPort() int {
+	if !config.Get().Dial.Enabled {
+		return 0
+	}
+	return dial.Port
 }
 
 func arbitrationPort() int {

@@ -46,10 +46,13 @@ var castAudio = []string{
 	"github.com/ygelfand/libcountertop/pkg/media/playout",
 }
 
-const dotYouTube = "github.com/ygelfand/libcountertop/pkg/media/cast/protocols/youtube"
+var youtubeLounge = []string{
+	"github.com/ygelfand/libcountertop/pkg/media/cast/protocols/youtube",
+	"github.com/ygelfand/libcountertop/pkg/media/dial",
+	"github.com/ygelfand/libcountertop/pkg/media/dialreceiver",
+}
 
 var dotCast = []string{
-	dotYouTube,
 	"github.com/ygelfand/libcountertop/pkg/media/webm",
 	"github.com/ygelfand/libcountertop/pkg/media/hls",
 }
@@ -58,6 +61,7 @@ var castOnly = []string{
 	"github.com/ygelfand/libcountertop/pkg/display/video",
 	"github.com/ygelfand/libcountertop/pkg/display/playoutscreen",
 	"github.com/ygelfand/libcountertop/pkg/media/cast/protocols/webreceiver",
+	"github.com/ygelfand/libcountertop/pkg/media/cast/protocols/youtube/unplugged",
 	"github.com/ygelfand/libcountertop/pkg/media/sealed",
 	"github.com/ygelfand/libcountertop/pkg/media/videostream",
 }
@@ -131,7 +135,7 @@ func TestBiscuitLinksNoShowFeatures(t *testing.T) {
 				t.Errorf("%q links Show package %s", tag, pkg)
 			}
 		}
-		for _, pkg := range slices.Concat(castAudio, dotCast) {
+		for _, pkg := range slices.Concat(castAudio, dotCast, youtubeLounge) {
 			if !slices.Contains(deps, pkg) {
 				t.Errorf("%q does not link %s", tag, pkg)
 			}
@@ -162,13 +166,10 @@ func showTree(pkg string) bool {
 func TestShowsLinkCastAndCamera(t *testing.T) {
 	for _, tag := range []string{"board_checkers", "board_cronos", "board_crown"} {
 		deps := echodDeps(t, tag)
-		for _, pkg := range slices.Concat(castAudio, castOnly, cameraOnly) {
+		for _, pkg := range slices.Concat(castAudio, castOnly, cameraOnly, youtubeLounge) {
 			if !slices.Contains(deps, pkg) {
 				t.Errorf("%s does not link %s", tag, pkg)
 			}
-		}
-		if slices.Contains(deps, dotYouTube) {
-			t.Errorf("%s links the Echo Dot's YouTube receiver", tag)
 		}
 	}
 }
