@@ -14,6 +14,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/mixercmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/netcmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/playercmd"
+	"github.com/ygelfand/libcountertop/pkg/runtime/control/timercmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/voiceprintcmd"
 
 	"github.com/ygelfand/echolocal/internal/android/prop"
@@ -21,6 +22,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/discovery"
 	"github.com/ygelfand/echolocal/internal/feature/firmware"
 	"github.com/ygelfand/echolocal/internal/feature/media"
+	"github.com/ygelfand/echolocal/internal/feature/timer"
 	"github.com/ygelfand/echolocal/internal/feature/voicematch"
 	"github.com/ygelfand/echolocal/internal/hardware/ble"
 	"github.com/ygelfand/echolocal/internal/hardware/speaker"
@@ -47,6 +49,7 @@ func (c *Control) tree() *cobra.Command {
 	t.Top(firmwarecmd.Command(firmware.Get))
 	t.Top(blecmd.Command(ble.Get()))
 	t.Top(netcmd.Command(layout.WifiIface))
+	t.Top(timercmd.Command(timer.Get))
 	showing(t)
 	return t.Root()
 }

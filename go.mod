@@ -11,7 +11,7 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	github.com/ygelfand/go-esphome-device v0.0.22
-	github.com/ygelfand/libcountertop v0.1.1-0.20261129041410-6d51cf87b4b9
+	github.com/ygelfand/libcountertop v0.1.1-0.20261129161653-839abe6afcc0
 	github.com/zserge/microwakeword v0.0.0-20260330234603-bfaf3840114e
 )
 

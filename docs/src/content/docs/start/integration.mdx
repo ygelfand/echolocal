@@ -39,12 +39,11 @@ Requires Home Assistant **2026.8** or newer.
 
 <Steps>
 
-1. In HACS, open **⋮ → Custom repositories**, add `https://github.com/ygelfand/echolocal-ha` with
-   the category **Integration**.
+1. Search the Marketplace for **EchoLocal**, or open it directly:
 
-   [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ygelfand&repository=echolocal-ha&category=Integration)
+   [![Open in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ygelfand&repository=echolocal-ha&category=Integration)
 
-2. Install **EchoLocal**, then restart Home Assistant.
+2. Download **EchoLocal**, then restart Home Assistant.
 
 3. **Settings → Devices & services → Add integration → EchoLocal**.
 
@@ -182,6 +181,11 @@ address.
 | `echolocal.music_players` | Music Assistant's speakers and their IDs |
 | `echolocal.music_queue` | The tracks coming up on a player (`player`) |
 | `echolocal.music_play` | Jump to a track in a player's queue (`player`, `queue_item_id`) |
+| `echolocal.timer_start` | Start a voice timer on a device (`node`, `duration`, optional `name`); returns its `timer_id` |
+| `echolocal.timers` | The voice timers on a device (`node`), oldest first: `timer_id`, `name`, `total` and `left` in seconds, `paused` |
+| `echolocal.timer_pause` | Pause a voice timer (`timer_id`) |
+| `echolocal.timer_resume` | Resume a paused voice timer (`timer_id`) |
+| `echolocal.timer_cancel` | Cancel a voice timer (`timer_id`) |
 | `echolocal.fetch` | Part of a release file (`url`, `offset`, `length`), for [Download through Home Assistant](/features/updates/#without-internet-access); only GitHub and the release file host |
 
 Each Echo's own actions, such as messages, alarms and timers, come from the ESPHome

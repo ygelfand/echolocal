@@ -10,9 +10,12 @@ import (
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 
 	"github.com/ygelfand/echolocal/internal/component"
+	"github.com/ygelfand/echolocal/internal/config"
 	"github.com/ygelfand/echolocal/internal/feature/alerts"
+	"github.com/ygelfand/echolocal/internal/feature/homeassistant"
 	"github.com/ygelfand/echolocal/internal/hardware/led"
 	"github.com/ygelfand/echolocal/internal/hardware/speaker"
+	"github.com/ygelfand/echolocal/internal/layout"
 )
 
 func init() {
@@ -27,7 +30,7 @@ var (
 var get = sync.OnceValue(func() *timer.Timers {
 	countdown := led.Get().Claim(led.PriorityTimer)
 	alarm := led.Get().Claim(led.PriorityAlarm)
-	return timer.New(timer.Options{
+	t := timer.New(timer.Options{
 		Alarm: func() func() {
 			sound := speaker.Sound()
 			sound.Backgrounds().Duck(true)
@@ -40,7 +43,11 @@ var get = sync.OnceValue(func() *timer.Timers {
 		Chime:     alerts.Get().RingTimer,
 		RingFor:   alerts.Get().RingFor,
 		Countdown: &ring{claim: countdown},
+		Home:      homeassistant.Get(),
+		Node:      func() string { return layout.Slug(config.Get().Device.Name) },
 	})
+	homeassistant.Get().Linked.Listen(func(struct{}) { t.Recover() })
+	return t
 })
 
 func Get() *timer.Timers { return get() }

@@ -9,6 +9,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/alarms"
 	"github.com/ygelfand/libcountertop/pkg/display/dawnview"
 	"github.com/ygelfand/libcountertop/pkg/display/screens"
+	"github.com/ygelfand/libcountertop/pkg/display/timerapp"
 	"github.com/ygelfand/libcountertop/pkg/display/widgets"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 
@@ -19,16 +20,20 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/brightness"
 	"github.com/ygelfand/echolocal/internal/feature/idle"
 	"github.com/ygelfand/echolocal/internal/feature/shell"
+	"github.com/ygelfand/echolocal/internal/feature/timer"
 	"github.com/ygelfand/echolocal/internal/feature/visuals"
 )
 
-func extendAlarms(_ *widgets.UI, o *screens.Options, _ func() *screens.App) {
+func extendAlarms(look *widgets.UI, o *screens.Options, _ func() *screens.App) {
 	wake := alarms.New(alarms.Options{
 		Shell:  shell.Get(),
 		Alarms: alarm.Get(),
 		Tones:  alerts.Get().Tones,
 	})
 	apps.Get().Add(wake.App())
+	timers := timerapp.New(timerapp.Options{UI: look, Shell: shell.Get(), Timers: timer.Get()})
+	apps.Get().Add(timers.App())
+	o.Views = append(o.Views, timers.Screen)
 	o.Alarms = alarm.Get()
 	light := dawnview.NewLight(
 		shell.Get(),
