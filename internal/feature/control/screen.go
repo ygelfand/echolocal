@@ -30,7 +30,6 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/nws"
 	"github.com/ygelfand/echolocal/internal/feature/poster"
 	"github.com/ygelfand/echolocal/internal/feature/thermostat"
-	"github.com/ygelfand/echolocal/internal/feature/timer"
 	"github.com/ygelfand/echolocal/internal/hardware/display"
 	"github.com/ygelfand/echolocal/internal/hardware/gpu"
 	"github.com/ygelfand/echolocal/internal/layout"
@@ -53,7 +52,6 @@ func showing(t *harness.Tree) {
 		screencmd.Record(display.Get),
 		open,
 		stack,
-		screencmd.Timer(timer.Get),
 		screencmd.Warning(nws.Get),
 		screencmd.Wallpaper(poster.Get),
 		screencmd.Reload(lovelace.Get),

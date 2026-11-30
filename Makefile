@@ -250,11 +250,12 @@ install: dist ## Install onto an attached device from the locally built manifest
 	$(BUILD_DIR)/echolocal install --manifest $(BUILD_DIR)/manifest.json $(ARGS)
 
 .PHONY: install-echod
-install-echod: ## Install echod into /system/app/echod, built for whatever board is attached
+install-echod: PACK = $(UPX) --lzma -2
+install-echod: $(UPX) ## Install echod into /system/app/echod, built for whatever board is attached
 	@$(MAKE) --no-print-directory device
 	@eval "$$($(BOARD_SH))"; \
 		board=$$(echo "$(BOARD_BUILDS)" | tr ' ' '\n' | grep -x "$$codename" || true); \
-		$(MAKE) --no-print-directory build-echod $${board:+BOARD=$$board}; \
+		$(MAKE) --no-print-directory build-echod $${board:+BOARD=$$board} PACK="$(PACK)"; \
 		bin=$(BUILD_DIR)/echod$${board:+-$$board}-$(DOT_ARCH); \
 		$(ADB) shell "setprop ctl.stop $$service; sleep 1"; \
 		$(ADB) remount >/dev/null; \
