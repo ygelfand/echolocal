@@ -8,6 +8,7 @@ import (
 	sharedrecipes "github.com/ygelfand/libcountertop/pkg/display/recipes"
 	sharedsettings "github.com/ygelfand/libcountertop/pkg/display/settings"
 	sharedshell "github.com/ygelfand/libcountertop/pkg/display/shell"
+	"github.com/ygelfand/libcountertop/pkg/display/twitchapp"
 	"github.com/ygelfand/libcountertop/pkg/say"
 
 	"github.com/ygelfand/echolocal/internal/config"
@@ -20,6 +21,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/recipes"
 	"github.com/ygelfand/echolocal/internal/feature/sendspin"
 	"github.com/ygelfand/echolocal/internal/feature/shell"
+	"github.com/ygelfand/echolocal/internal/feature/twitch"
 )
 
 func featuresPage() *sharedshell.Page {
@@ -49,6 +51,12 @@ func featuresPage() *sharedshell.Page {
 				Key: "features.plex",
 				Page: func() sharedshell.View {
 					return plexapp.SettingsPage(plex.Get(), shell.Get())
+				},
+			},
+			{
+				Key: "features.twitch",
+				Page: func() sharedshell.View {
+					return twitchapp.SettingsPage(twitch.Get(), shell.Get())
 				},
 			},
 			{
