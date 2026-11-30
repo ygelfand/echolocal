@@ -17,6 +17,9 @@ import plexTitle from '../../../assets/screens/app-plex-title.webp';
 import jellyfinHome from '../../../assets/screens/app-jellyfin-home.webp';
 import jellyfinCategories from '../../../assets/screens/app-jellyfin-categories.webp';
 import jellyfinPlayer from '../../../assets/screens/app-jellyfin-player.webp';
+import twitchHome from '../../../assets/screens/app-twitch-home.webp';
+import twitchChat from '../../../assets/screens/app-twitch-chat.webp';
+import twitchPlayer from '../../../assets/screens/app-twitch-player.webp';
 
 On the Echo Shows.
 
@@ -274,6 +277,52 @@ Jellyfin as you watch, so you can pick up in another Jellyfin app.
 
 **Settings** in the bar opens the same page as **Settings → Features → Jellyfin**: the connection
 status, the server address, who's signed in, and **Sign out**.
+
+## Twitch
+
+Watch Twitch live streams and past broadcasts on the device itself. Browsing works without
+signing in.
+
+**Sign in** for your followed channels and channel points: go to **twitch.tv/activate** on your
+phone or computer and enter the code on the screen, or scan the QR code. Each device signs in on
+its own.
+
+The bar down the side has **Search**, **Home**, **Following** (once you're signed in), **Browse**
+and **Settings**.
+
+| Page | |
+|---|---|
+| **Search** | Search channels; live ones come first |
+| **Home** | **Live now** from the channels you follow, **Top live**, then a row for each top category |
+| **Following** | Your followed channels that are live, and every channel you follow |
+| **Browse** | **Top live** and the top categories, and **Categories** to list one category's live streams |
+
+**See all** next to a row opens everything in it. Tap a live stream to watch it. Search and your
+followed channels list channels: tap one to see its live stream and past broadcasts. A past
+broadcast you stopped part way offers **Resume** and **Play from start** on the same device.
+
+<Image src={twitchHome} alt="Twitch home rows: Top live, then live streams by category, with See all" />
+
+While a live stream plays, its chat runs down the right side and steps aside while the controls
+show.
+
+<Image src={twitchChat} alt="A Twitch live stream playing with its chat down the right side" />
+
+**Player** in the controls opens:
+
+- **Quality**: **Auto** or one of the stream's qualities. **Auto** starts at the best quality the
+  device can decode, steps down when it can't keep up, and tries the next one up again after a
+  while of smooth playback.
+- **Chat**
+- **Block ads**: drops the ads Twitch puts into live streams and plays an ad-free copy of the stream
+  until the ad is over.
+- **Claim channel points** (when signed in): earns watch-time points and claims the bonus chest; a
+  note on the video shows what you got.
+
+<Image src={twitchPlayer} alt="The Twitch Player sheet over a live stream: Quality with Auto and each quality, Chat and Block ads" />
+
+**Chat**, **Block ads** and **Claim channel points** start on. They're also on **Settings** in the
+bar, with who's signed in and **Sign out**, and are switches in Home Assistant.
 
 ## Mirror
 
