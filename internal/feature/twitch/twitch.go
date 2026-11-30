@@ -9,7 +9,9 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/video"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
 	"github.com/ygelfand/libcountertop/pkg/media/twitch"
+	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 
+	"github.com/ygelfand/echolocal/internal/board"
 	"github.com/ygelfand/echolocal/internal/component"
 	"github.com/ygelfand/echolocal/internal/config"
 	"github.com/ygelfand/echolocal/internal/feature/playout"
@@ -32,3 +34,15 @@ var get = sync.OnceValue(func() *twitch.Service {
 })
 
 func Get() *twitch.Service { return get() }
+
+type componentService struct{ *twitch.Service }
+
+func (s componentService) Restore(c config.Config) { s.Service.Restore(c.Twitch) }
+
+func init() {
+	component.Register(
+		sharedcomponent.Network,
+		func() componentService { return componentService{Get()} },
+		component.Needs(board.Panel),
+	)
+}
