@@ -38,7 +38,6 @@ var get = sync.OnceValue(func() *jellyfin.Service {
 
 func Get() *jellyfin.Service { return get() }
 
-// componentService restores the server setting entity Home Assistant sees.
 type componentService struct{ *jellyfin.Service }
 
 func (s componentService) Restore(c config.Config) { s.Service.Restore(c.Jellyfin) }
