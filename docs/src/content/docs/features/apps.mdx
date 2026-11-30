@@ -14,6 +14,9 @@ import plexHome from '../../../assets/screens/app-plex-home.webp';
 import plexLibrary from '../../../assets/screens/app-plex-library.webp';
 import plexCategories from '../../../assets/screens/app-plex-categories.webp';
 import plexTitle from '../../../assets/screens/app-plex-title.webp';
+import jellyfinHome from '../../../assets/screens/app-jellyfin-home.webp';
+import jellyfinCategories from '../../../assets/screens/app-jellyfin-categories.webp';
+import jellyfinPlayer from '../../../assets/screens/app-jellyfin-player.webp';
 
 On the Echo Shows.
 
@@ -223,6 +226,54 @@ otherwise converts what's needed on the fly. Your progress goes back to Plex as 
 pick up on another screen.
 
 **Settings** in the bar shows the connection status, and has **Switch profile** and **Sign out**.
+
+## Jellyfin
+
+Browse your Jellyfin server and watch movies and shows, or play music, on the device itself. It
+needs nothing from Home Assistant.
+
+**Server**: enter your server's address under **Settings → Features → Jellyfin**, for example
+`192.168.1.10:8096`. The same address is a text entity in Home Assistant. Changing it to a different
+server signs the device out.
+
+**Sign in** with Quick Connect: the device shows a code and a QR code. In another Jellyfin app
+that's already signed in, open **Settings → Quick Connect** and enter the code. Quick Connect has to
+be turned on in your server's dashboard under **General**. Each device signs in on its own.
+
+The bar down the side has **Search**, **Home**, one entry per library on your server, and
+**Settings**.
+
+<Image src={jellyfinHome} alt="Jellyfin home rows: Continue watching, Next up and Recently added in Movies, with See all" />
+
+| Page | |
+|---|---|
+| **Search** | Search movies, shows, episodes and music |
+| **Home** | **Continue watching**, **Next up**, then what was recently added to each library |
+| A library | **Recommended** rows for that library, the whole **Library**, and **Categories** |
+
+- **Library** lists every title. Pick the order under **Sort** (title, date added, release date,
+  rating, last played or runtime) and narrow it to **Unwatched**. **Shuffle** plays a random title.
+- **Categories** shows the library's genres, each with a picture from one of its titles; tap one to
+  list just that genre.
+- **See all** next to a row opens everything in it.
+
+<Image src={jellyfinCategories} alt="A Jellyfin movie library's categories as picture tiles" />
+
+Tap a title to open it. There you can **Resume** where you left off or **Play from start**, pick
+**Subtitles**, and **Mark watched** or **Mark unwatched**. Shows list their seasons and episodes.
+
+Subtitles are off until you pick one. The server draws the subtitle into the picture, so a title
+with subtitles on is converted while it plays. The device remembers the subtitle you picked for
+each title; Jellyfin doesn't keep it for your other apps.
+
+<Image src={jellyfinPlayer} alt="A Jellyfin episode playing, with the title, progress bar and playback keys" />
+
+Jellyfin decides how each title plays: it sends the file as it is when the device can decode it,
+and otherwise converts it on the fly to a size the device can play. Your progress goes back to
+Jellyfin as you watch, so you can pick up in another Jellyfin app.
+
+**Settings** in the bar opens the same page as **Settings → Features → Jellyfin**: the connection
+status, the server address, who's signed in, and **Sign out**.
 
 ## Mirror
 
