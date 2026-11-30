@@ -3,6 +3,7 @@
 package settings
 
 import (
+	"github.com/ygelfand/libcountertop/pkg/display/jellyfinapp"
 	"github.com/ygelfand/libcountertop/pkg/display/plexapp"
 	sharedrecipes "github.com/ygelfand/libcountertop/pkg/display/recipes"
 	sharedsettings "github.com/ygelfand/libcountertop/pkg/display/settings"
@@ -14,6 +15,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/airplay"
 	"github.com/ygelfand/echolocal/internal/feature/bluetooth"
 	"github.com/ygelfand/echolocal/internal/feature/chromecast"
+	"github.com/ygelfand/echolocal/internal/feature/jellyfin"
 	"github.com/ygelfand/echolocal/internal/feature/plex"
 	"github.com/ygelfand/echolocal/internal/feature/recipes"
 	"github.com/ygelfand/echolocal/internal/feature/sendspin"
@@ -47,6 +49,12 @@ func featuresPage() *sharedshell.Page {
 				Key: "features.plex",
 				Page: func() sharedshell.View {
 					return plexapp.SettingsPage(plex.Get(), shell.Get())
+				},
+			},
+			{
+				Key: "features.jellyfin",
+				Page: func() sharedshell.View {
+					return jellyfinapp.SettingsPage(jellyfin.Get(), shell.Get())
 				},
 			},
 		}

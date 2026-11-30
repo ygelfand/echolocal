@@ -49,6 +49,7 @@ var (
 
 	YouTubeAccountsSection = sections.YouTubeAccounts
 	PlexSection            = sections.Plex
+	JellyfinSection        = sections.Jellyfin
 
 	LiftSection = storage.Bind(
 		func() *storage.Store[Config] { return store().Store },
