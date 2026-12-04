@@ -20,6 +20,18 @@ import jellyfinPlayer from '../../../assets/screens/app-jellyfin-player.webp';
 import twitchHome from '../../../assets/screens/app-twitch-home.webp';
 import twitchChat from '../../../assets/screens/app-twitch-chat.webp';
 import twitchPlayer from '../../../assets/screens/app-twitch-player.webp';
+import media from '../../../assets/screens/app-media.webp';
+import radioDial from '../../../assets/screens/app-radio.webp';
+import intercom from '../../../assets/screens/app-intercom.webp';
+import photos from '../../../assets/screens/app-photos.webp';
+import homeAlarm from '../../../assets/screens/app-home-alarm.webp';
+import homeAlarmLooks from '../../../assets/screens/app-alarm-looks.webp';
+import lights from '../../../assets/screens/home-lights.webp';
+import recipes from '../../../assets/screens/app-recipes.webp';
+import recipesDish from '../../../assets/screens/app-recipes-dish.webp';
+import recipesCook from '../../../assets/screens/app-recipes-cook.webp';
+import radar from '../../../assets/screens/app-radar.webp';
+import youtube from '../../../assets/screens/app-youtube.webp';
 
 On the Echo Shows.
 
@@ -49,12 +61,18 @@ minutes without a touch; **Photos** stays open.
 | **TV** | The [YouTube TV](#tv) guide, and a remote for your TVs |
 | **YouTube** | [YouTube](#youtube) on the device: your home feed, Shorts, subscriptions, history, Watch later and search |
 | **Plex** | Your [Plex](#plex) server's movies and shows, played on the device |
+| **Jellyfin** | Your [Jellyfin](#jellyfin) server's movies, shows and music, played on the device |
+| **Twitch** | [Twitch](#twitch) live streams and past broadcasts, with chat |
+| **Recipes** | [Recipes](#recipes) from your Mealie server, with a step-by-step cook mode |
+| **Timers** | Your [timers](/features/voice/#timers) |
 
 ## Media
 
 Open **Media** for the full player: artwork, track information, playback controls and volume.
 The mini-player keeps playback controls available while you use other screens. See
 [Music and casting](/features/music/) for Home Assistant playback, Sendspin, Bluetooth and casting.
+
+<Image src={media} alt="The Media app with nothing playing: artwork placeholder, play and stop, and the volume slider" />
 
 ## Alarms
 
@@ -70,6 +88,8 @@ The directory shows other LANovo and EchoLocal devices, with audio and video cal
 available. Open a device's information for more detail. See [Intercom](/features/intercom/) for
 calls, broadcasts, auto-answer and browser calling.
 
+<Image src={intercom} alt="The Intercom directory: a card per device with call, information and video call buttons" />
+
 ## Radio
 
 Stations come from the **Radio Browser** integration, which you add in Home Assistant first. The
@@ -77,6 +97,8 @@ radio opens on **Local** and **Popular** stations; star a station to put it on t
 
 The dial has playback and next/previous controls. **Local stations** and **Popular** open the
 station browsers; choosing a station starts playback.
+
+<Image src={radioDial} alt="The Radio dial with no station picked: play, previous and next, Local stations and Popular" />
 
 <Image src={radio} alt="The Radio app's Popular station browser" />
 
@@ -87,6 +109,11 @@ An animated loop of rain and clouds around your home, with a short-range forecas
 
 - **Radar source**: **Auto**, **NWS** (US only) or **RainViewer**
 - **Radar starting range**: 50 to 800 miles, default 200
+
+Drag to look elsewhere; the house button brings it back to your home. **−** and **+** change the
+range, and the timeline plays the loop or picks a frame.
+
+<Image src={radar} alt="Radar panned away from home to Illinois: rain over the map, a timeline of frames, the range at 200 mi with minus and plus, play and home" />
 
 Saying "radar" opens it, unless it's turned off in the [voice triggers](/features/voice/#voice-triggers).
 
@@ -109,16 +136,49 @@ into **Add an item** through the [QR keyboard](/use/settings/#typing-with-a-phon
 
 <Image src={shopping} alt="Shopping list with an Add an item field and unchecked list items" />
 
+## Recipes
+
+Browse and cook from your [Mealie](https://mealie.io) recipes. Set it up under **Settings → Features
+→ Recipes**: the **Mealie server** address and a **Mealie API token**, made in Mealie under your
+profile's **API Tokens**. Recipes and favorites are read as that user.
+
+**All** lists every recipe and **Favorites** your favorites; the search field finds recipes.
+
+<Image src={recipes} alt="Recipes: a search field, All and Favorites, and recipe cards with their total time" />
+
+A recipe shows its time, prep time, ingredients and steps. **−** and **+** change the servings and
+scale the ingredient amounts to match; tap an ingredient to tick it off, and the heart to make the
+recipe a favorite. **Start cooking** opens cook mode.
+
+<Image src={recipesDish} alt="A recipe: photo, total and prep time, 8 servings with minus and plus, ingredients and steps, a heart and Start cooking" />
+
+Cook mode shows one step at a time, with the ingredients that step uses (the whole list when the
+recipe doesn't link them to steps). Swipe sideways or use **Back** and **Next** to move; the last
+step has **Done**. A step with a time in it gets a **Start timer** button, which starts a
+[timer](/features/voice/#timers) for that long.
+
+<Image src={recipesCook} alt="Cook mode on step 4 of 5: the step, the ingredients, Back, Say next step, Start 30 min timer and Next" />
+
+While cook mode is open, saying **"next step"**, **"previous step"** or **"start timer"** works
+without the wake word, unless **Cook mode** is turned off in the
+[voice triggers](/features/voice/#voice-triggers). With the [Home Assistant
+integration](/start/integration/), you can also ask your assistant: "let's cook pumpkin pie", "find
+recipes with apples", "how much flour do I need", "repeat the step".
+
 ## Lights and switches
 
 These open the home-control lists full screen. Choose which entities appear under **Settings →
 Home control**. The same selection feeds their [native dashboard tabs](/use/dashboards/#lights-and-switches).
+
+<Image src={lights} alt="Lights and switches tabs over a grid of light tiles, one partly on" />
 
 ## Photos
 
 Browse the configured photo source full screen. The source can also supply wallpaper behind the
 clock. See [Photos and wallpaper](/features/photos/) for Immich and Google Photos, fit modes and
 transitions.
+
+<Image src={photos} alt="A photo shown full screen in a white frame over a blurred copy of itself" />
 
 ## Doorbell
 
@@ -130,6 +190,10 @@ configured under **Settings → Home control → Doorbell**. See [Doorbell](/fea
 Open the selected Home Assistant alarm panel, including its zones, keypad and supported actions.
 The [Home alarm guide](/features/home-alarm/) shows the panel and every design in its picker.
 Opening the app does not arm or disarm the panel.
+
+<Image src={homeAlarm} alt="The Home alarm keypad look: Armed home, zones with their state, a code keypad and Disarm" />
+
+<Image src={homeAlarmLooks} alt="The Home alarm look picker: Keypad, Shield, Card, Ring, Dial, Neon, Hardware and more" />
 
 ## TV
 
@@ -161,8 +225,9 @@ Browse and watch YouTube on the device itself, signed in to your own account. It
 from Home Assistant.
 
 **Sign in** the first time you open it: go to **youtube.com/activate** on your phone or computer and
-enter the code on the screen, or scan the QR code. Each device signs in on its own. Add more
-accounts under **Accounts**, and pick which one the app uses there.
+enter the code on the screen, or scan the QR code, or tap **Stay anonymous** to browse signed out.
+Each device signs in on its own. Add more accounts under **Accounts**, and pick which one the app
+uses there, or **Anonymous**.
 
 | Tab | |
 |---|---|
@@ -173,6 +238,8 @@ accounts under **Accounts**, and pick which one the app uses there.
 | **History** | What you've watched |
 | **Watch later** | Your Watch later list |
 | **Accounts** | Your accounts |
+
+<Image src={youtube} alt="YouTube search results for cooking in rows: the results, videos over 20 minutes and recently uploaded" />
 
 - **Rows scroll sideways**; swiping to the end of a row loads more of it. Scrolling to the bottom of
   a page loads more rows.
