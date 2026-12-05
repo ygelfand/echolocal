@@ -30,7 +30,12 @@ func (s voiceSound) Claim(name string, fn func(context.Context, turn.Speaker) er
 		func(ctx context.Context, p *speaker.Player) error { return fn(ctx, p) },
 	)
 }
-func (s voiceSound) Duck(on bool) { s.Backgrounds().Duck(on) }
+func (s voiceSound) Announce(fn func(context.Context, turn.Speaker) error) turn.Claim {
+	return s.Driver.Announce(
+		func(ctx context.Context, p *speaker.Player) error { return fn(ctx, p) },
+	)
+}
+func (s voiceSound) Duck() func() { return s.Backgrounds().Duck() }
 
 func dependencies() turn.Dependencies {
 	return turn.Dependencies{

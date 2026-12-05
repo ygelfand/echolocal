@@ -24,7 +24,7 @@ func (device) Claim(name string, run func(context.Context) error) {
 	speaker.Sound().
 		Claim(name, func(ctx context.Context, _ *speaker.Player) error { return run(ctx) })
 }
-func (device) Duck(on bool) { speaker.Sound().Backgrounds().Duck(on) }
+func (device) Duck() func() { return speaker.Sound().Backgrounds().Duck() }
 func (device) Tone(s config.Stream, level float64, snd tone.Sound) {
 	speaker.Sound().Sound(s, level, snd)
 }

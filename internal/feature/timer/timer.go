@@ -32,12 +32,11 @@ var get = sync.OnceValue(func() *timer.Timers {
 	alarm := led.Get().Claim(led.PriorityAlarm)
 	t := timer.New(timer.Options{
 		Alarm: func() func() {
-			sound := speaker.Sound()
-			sound.Backgrounds().Duck(true)
+			unduck := speaker.Sound().Backgrounds().Duck()
 			alarm.Play(led.EffectPulse, alarmColor)
 			return func() {
 				alarm.Clear()
-				sound.Backgrounds().Duck(false)
+				unduck()
 			}
 		},
 		Chime:     alerts.Get().RingTimer,
