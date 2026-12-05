@@ -43,30 +43,46 @@ minutes without a touch; **Photos** stays open.
 
 <Image src={apps} alt="All apps in the launcher, with stars for dock favourites" />
 
-| App | |
-|---|---|
-| **Media** | The [player](/features/music/#player-echo-show) |
-| **Music** | [Music Assistant](/features/music/#music-app-echo-show): search, library and speakers |
-| **Intercom** | [Calls](/features/intercom/) to other devices |
-| **Alarms** | [Alarms](/features/messages/#alarms) with a wake light |
-| **Radio** | Internet radio |
-| **Radar** | Animated weather radar |
-| **Calendar** | Upcoming events from Home Assistant calendars |
-| **Shopping list** | A Home Assistant to-do list |
-| **Mirror** | The camera, full screen |
-| **Cameras** | Your Home Assistant cameras |
-| **Lights**, **Switches** | Your [lights and switches](/use/dashboards/#lights-and-switches), full screen |
-| **Photos** | Your [photos](/features/photos/#photos-app), full screen |
-| **Doorbell** | Your [doorbells](/features/doorbell/) and their recent events |
-| **Home alarm** | Your [alarm panel](/features/home-alarm/) from Home Assistant |
-| **Thermostat** | Your [thermostats](/features/thermostat/) |
-| **TV** | The [YouTube TV](#tv) guide, and a remote for your TVs |
-| **YouTube** | [YouTube](#youtube) on the device: your home feed, Shorts, subscriptions, history, Watch later and search |
-| **Plex** | Your [Plex](#plex) server's movies and shows, played on the device |
-| **Jellyfin** | Your [Jellyfin](#jellyfin) server's movies, shows and music, played on the device |
-| **Twitch** | [Twitch](#twitch) live streams and past broadcasts, with chat |
-| **Recipes** | [Recipes](#recipes) from your Mealie server, with a step-by-step cook mode |
-| **Timers** | Your [timers](/features/voice/#timers) |
+| App | ID | |
+|---|---|---|
+| **Media** | `player` | The [player](/features/music/#player-echo-show) |
+| **Music** | `music` | [Music Assistant](/features/music/#music-app-echo-show): search, library and speakers |
+| **Intercom** | `calls` | [Calls](/features/intercom/) to other devices |
+| **Alarms** | `alarms` | [Alarms](/features/messages/#alarms) with a wake light |
+| **Radio** | `radio` | Internet radio |
+| **Radar** | `radar` | Animated weather radar |
+| **Calendar** | `calendar` | Upcoming events from Home Assistant calendars |
+| **Shopping list** | `shopping` | A Home Assistant to-do list |
+| **Mirror** | `mirror` | The camera, full screen |
+| **Cameras** | `cameras` | Your Home Assistant cameras |
+| **Lights**, **Switches** | `lights`, `switches` | Your [lights and switches](/use/dashboards/#lights-and-switches), full screen |
+| **Photos** | `photos` | Your [photos](/features/photos/#photos-app), full screen |
+| **Doorbell** | `doorbell` | Your [doorbells](/features/doorbell/) and their recent events |
+| **Home alarm** | `homealarm` | Your [alarm panel](/features/home-alarm/) from Home Assistant |
+| **Thermostat** | `thermostat` | Your [thermostats](/features/thermostat/) |
+| **TV** | `tv` | The [YouTube TV](#tv) guide, and a remote for your TVs |
+| **YouTube** | `youtube` | [YouTube](#youtube) on the device: your home feed, Shorts, subscriptions, history, Watch later and search |
+| **Plex** | `plex` | Your [Plex](#plex) server's movies and shows, played on the device |
+| **Jellyfin** | `jellyfin` | Your [Jellyfin](#jellyfin) server's movies, shows and music, played on the device |
+| **Twitch** | `twitch` | [Twitch](#twitch) live streams and past broadcasts, with chat |
+| **Recipes** | `recipes` | [Recipes](#recipes) from your Mealie server, with a step-by-step cook mode |
+| **Timers** | `timers` | Your [timers](/features/voice/#timers) |
+
+## Open an app from Home Assistant
+
+The **open app** action opens an app on the device, waking the screen first. Give it the app's
+ID from the table above, or its name:
+
+```yaml
+action: esphome.kitchen_open_app
+data:
+  app: player
+```
+
+The action name comes from the device's name: a device named Kitchen has
+`esphome.kitchen_open_app`. Use it from a dashboard card's tap action or from an automation, for
+example to open **Media** when music starts. An unknown app fails with the list of IDs the
+device has.
 
 ## Media
 

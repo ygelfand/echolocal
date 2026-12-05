@@ -10,8 +10,8 @@ require (
 	github.com/go-gui-org/go-gui v0.100.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
-	github.com/ygelfand/go-esphome-device v0.0.22
-	github.com/ygelfand/libcountertop v0.1.1-0.20261205204028-00d400795700
+	github.com/ygelfand/go-esphome-device v0.0.23
+	github.com/ygelfand/libcountertop v0.1.1-0.20261205233402-5f56c14e7e5d
 	github.com/zserge/microwakeword v0.0.0-20260330234603-bfaf3840114e
 )
 

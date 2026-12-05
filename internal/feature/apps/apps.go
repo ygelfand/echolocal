@@ -10,6 +10,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/component"
 	"github.com/ygelfand/echolocal/internal/config"
 	"github.com/ygelfand/echolocal/internal/feature/drawer"
+	"github.com/ygelfand/echolocal/internal/feature/idle"
 	"github.com/ygelfand/echolocal/internal/feature/shell"
 )
 
@@ -29,6 +30,7 @@ var Get = sync.OnceValue(func() *Apps {
 		Settings: config.AppsSection,
 		DeviceID: component.DeviceScreen,
 		Shell:    shell.Get(),
+		Wake:     func() { idle.Get().Wake() },
 	})}
 	component.Settings.Add(a.Settings())
 	drawer.Get().Add(a.Rail())
