@@ -24,6 +24,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/shell"
 	"github.com/ygelfand/echolocal/internal/feature/timesync"
 	"github.com/ygelfand/echolocal/internal/feature/visuals"
+	"github.com/ygelfand/echolocal/internal/ui/visual"
 )
 
 func Visuals() *sharedsettings.BasicPages { return basicPages() }
@@ -58,7 +59,7 @@ func basicPages() *sharedsettings.BasicPages {
 			Previews:    previewKit(),
 			PowerPage:   func() sharedshell.View { return powerPage() },
 			SyncPage:    func() sharedshell.View { return &syncview.Directory{} },
-			VisualPage:  func() sharedshell.View { return visualPage() },
+			Thumbnail:   visual.Thumbs().Fit,
 		},
 	)
 }

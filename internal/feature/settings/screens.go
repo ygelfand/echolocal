@@ -7,7 +7,6 @@ import (
 	sharedvolume "github.com/ygelfand/libcountertop/pkg/audio/volume"
 	sharedsettings "github.com/ygelfand/libcountertop/pkg/display/settings"
 	sharedshell "github.com/ygelfand/libcountertop/pkg/display/shell"
-	sharedvisual "github.com/ygelfand/libcountertop/pkg/display/visual"
 	"github.com/ygelfand/libcountertop/pkg/say"
 
 	"github.com/ygelfand/echolocal/internal/component"
@@ -19,11 +18,9 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/media"
 	"github.com/ygelfand/echolocal/internal/feature/network"
 	"github.com/ygelfand/echolocal/internal/feature/shell"
-	"github.com/ygelfand/echolocal/internal/feature/visuals"
 	"github.com/ygelfand/echolocal/internal/feature/volume"
 	"github.com/ygelfand/echolocal/internal/hardware/wifi"
 	"github.com/ygelfand/echolocal/internal/layout"
-	"github.com/ygelfand/echolocal/internal/ui/visual"
 )
 
 func root() *sharedshell.Page {
@@ -56,30 +53,6 @@ func root() *sharedshell.Page {
 			}
 		},
 	})
-}
-
-func visualPage() *sharedshell.Page {
-	return visualPicker(say.T("debug.visuals"), "", nil, nil, func(k sharedvisual.Kind) {
-		visuals.Get().SetKind(k)
-		shell.Get().Push(visuals.Get().View())
-	})
-}
-
-func visualPicker(
-	title, empty string,
-	none func(),
-	chosen func() string,
-	pick func(sharedvisual.Kind),
-) *sharedshell.Page {
-	return sharedsettings.VisualPicker(
-		title,
-		empty,
-		none,
-		chosen,
-		pick,
-		visual.Thumbs().Fit,
-		previewKit(),
-	)
 }
 
 func uiSize() string {
