@@ -34,7 +34,6 @@ func Load(path string) (*Store, error) {
 		func(data []byte, c *Config) error { return schema.MigratePhotos(data, &c.Photos) },
 		func(data []byte, c *Config) error { return schema.MigrateAccess(data, &c.Access) },
 		func(data []byte, c *Config) error { return schema.MigrateDoorbell(data, &c.Doorbell) },
-		func(data []byte, c *Config) error { return schema.MigrateHome(data, &c.Home) },
 		func(data []byte, c *Config) error { return schema.MigrateTodo(data, &c.Todo) },
 		func(data []byte, c *Config) error { return schema.MigrateLounge(data, &c.Lounge) },
 	)

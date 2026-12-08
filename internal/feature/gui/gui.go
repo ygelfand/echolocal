@@ -16,7 +16,6 @@ import (
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 	"github.com/ygelfand/libcountertop/pkg/runtime/service"
 	"github.com/ygelfand/libcountertop/pkg/say"
-	tesseraview "github.com/ygelfand/libcountertop/pkg/tessera/widgets"
 
 	"github.com/ygelfand/echolocal/internal/board"
 	"github.com/ygelfand/echolocal/internal/component"
@@ -107,18 +106,10 @@ var Get = sync.OnceValue(func() *screens.App {
 		Adopted:   func() bool { return config.Get().API.Adopted },
 		Saver:     idle.Get(),
 		Visuals:   settings.Visuals(),
-		Tessera: tesseraview.New(tesseraview.Dependencies{
-			UI:      look,
-			Screens: tessera.Get(),
-			Perform: homeassistant.Get().Perform,
-
-			HomeAfterIdle: homecontrol.Get().ReturnHome,
-			Logo:          echoui.Logo(),
-		}),
-		Firmware: tessera.Firmware(),
-		Lovelace: lovelace.Get(),
-		Forecast: weather.Get(),
-		Warnings: nws.Get(),
+		Firmware:  tessera.Firmware(),
+		Lovelace:  lovelace.Get(),
+		Forecast:  weather.Get(),
+		Warnings:  nws.Get(),
 
 		WeatherEntities: func() shell.View { return settings.WeatherEntities() },
 		CamerasPage:     func() shell.View { return cameras.Get().Page() },
