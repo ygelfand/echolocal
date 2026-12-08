@@ -28,7 +28,7 @@ On the Echo Shows only.
 | Auto brightness | On | On, Off | `switch.<device>_screen_auto_brightness` |
 | Size | mini | mini, compact, medium, large, xlarge | `select.<device>_screen_size` |
 | Style | standard | standard, material, glass, eink, metro, terminal, hifi, neon, skeuo | `select.<device>_screen_style` |
-| Timer style | Bar | Bar, Banner, Dial, Full screen, Clock face, Corner | `select.<device>_screen_timer_style` |
+| Timer style | Bar | Bar, Banner, Dial, Full screen, Clock face, Corner, Split | `select.<device>_screen_timer_style` |
 | Show touches | Off | Off, Dots, Details | `select.<device>_screen_show_touches` |
 | Theme | Default | Default, Midnight, Nocturne, Slate, Ember, Forest, Ocean, Plum, Carbon, Phosphor, Amber, Graphite, Synthwave, Paper, Linen, Mist, Bloom, Braun, Ink, Custom | `select.<device>_screen_theme` |
 | Custom theme accent | #2f6fdb | Text | `text.<device>_screen_custom_theme_accent` |
@@ -197,6 +197,7 @@ On the Echo Shows only.
 
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
+| Doorbell answer sound | On | On, Off, Last used | `select.<device>_camera_doorbell_answer_sound` |
 | Doorbell ring sound | Ring | None, Chirp, Ding, Rise, Timer, Trouble, Ring | `select.<device>_camera_doorbell_ring_sound` |
 | Doorbell 1 event source | Automatic | Automatic, Reolink, ONVIF, Home Assistant | `select.<device>_camera_doorbell_1_event_source` |
 | Doorbell 1 name | — | Text | `text.<device>_camera_doorbell_1_name` |
@@ -304,9 +305,11 @@ On the Echo Dot only.
 
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
+| Also play here | Off | On, Off | `switch.<device>_also_play_here` |
+| Bluetooth media only | Off | On, Off | `switch.<device>_bluetooth_media_only` |
 | Bluetooth proxy | Off | On, Off | `switch.<device>_bluetooth_proxy` |
 | Bluetooth scanning | 9% | 9%, 5%, 2%, 1% | `select.<device>_bluetooth_scanning` |
-| Bluetooth speaker (Echo Shows) | Off | On, Off | `switch.<device>_bluetooth_speaker` |
+| Bluetooth speaker | Off | On, Off | `switch.<device>_bluetooth_speaker` |
 
 ## Intercom
 
@@ -371,6 +374,7 @@ On the Echo Dot only.
 | Call a device | On | On, Off | `switch.<device>_voice_triggers_call_a_device` |
 | Answer a call | On | On, Off | `switch.<device>_voice_triggers_answer_a_call` |
 | Hang up a call | On | On, Off | `switch.<device>_voice_triggers_hang_up_a_call` |
+| Personal requests | On | On, Off | `switch.<device>_voice_triggers_personal_requests` |
 | Cook from recipes (Echo Shows) | On | On, Off | `switch.<device>_voice_triggers_cook_from_recipes` |
 | Watch YouTube TV (Echo Shows) | On | On, Off | `switch.<device>_voice_triggers_watch_youtube_tv` |
 | All actions | On | On, Off | `switch.<device>_voice_triggers_all_actions` |
@@ -520,6 +524,13 @@ On the Echo Shows only.
 | Install version | Select for rollback | The available versions | `select.<device>_install_version` |
 | Time zone | Home Assistant | Home Assistant, UTC, Europe/London, Europe/Lisbon, Europe/Paris, Europe/Berlin and 34 more | `select.<device>_time_zone` |
 
+## Dial
+
+| Setting | Default | Choices | Entity |
+|---|---|---|---|
+| Enable | Off | On, Off | `switch.<device>_playback_enable` |
+| Keep playing when the phone disconnects | Off | On, Off | `switch.<device>_playback_keep_playing_when_the_phone_disconnects` |
+
 ## Home
 
 On the Echo Shows only.
@@ -531,6 +542,14 @@ On the Echo Shows only.
 | Rings: hidden types | — | Text | On the screen only |
 | Rings: labels | — | Text | On the screen only |
 
+## Jellyfin
+
+On the Echo Shows only.
+
+| Setting | Default | Choices | Entity |
+|---|---|---|---|
+| Jellyfin server | — | Text | `text.<device>_screen_jellyfin_server` |
+
 ## Mealie
 
 On the Echo Shows only.
@@ -539,6 +558,16 @@ On the Echo Shows only.
 |---|---|---|---|
 | Mealie server | — | Text | `text.<device>_screen_mealie_server` |
 | Mealie API token | — | Text | `text.<device>_screen_mealie_api_token` |
+
+## Twitch
+
+On the Echo Shows only.
+
+| Setting | Default | Choices | Entity |
+|---|---|---|---|
+| Twitch ad blocking | On | On, Off | `switch.<device>_screen_twitch_ad_blocking` |
+| Twitch chat | On | On, Off | `switch.<device>_screen_twitch_chat` |
+| Twitch channel points | On | On, Off | `switch.<device>_screen_twitch_channel_points` |
 
 ## Update
 
