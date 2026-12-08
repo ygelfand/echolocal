@@ -75,6 +75,9 @@ const (
 	WifiSockets = WifiDir + "/sockets"
 	WifiIface   = "wlan0"
 	WifiUser    = 1010
+
+	DHCPService = "dhcpcd-" + WifiIface
+	DHCPSocket  = "/data/misc/dhcp/dhcpcd-" + WifiIface + ".sock"
 )
 
 // LogTag is echod's logcat tag: `adb logcat -s echolocal`.

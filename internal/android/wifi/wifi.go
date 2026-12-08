@@ -7,13 +7,11 @@ import (
 	"github.com/ygelfand/echolocal/internal/layout"
 )
 
-const dhcpService = "dhcpcd-wlan0"
-
 func On(d *adb.Device) wifisetup.Supplicant {
 	return wifisetup.Supplicant{
 		Device:  d,
 		Sockets: layout.WifiSockets,
 		Iface:   layout.WifiIface,
-		DHCP:    dhcpService,
+		DHCP:    layout.DHCPService,
 	}
 }

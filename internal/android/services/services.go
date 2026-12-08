@@ -1,6 +1,10 @@
 package services
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/ygelfand/echolocal/internal/layout"
+)
 
 var Disabled = []string{
 	"mixer",
@@ -56,7 +60,7 @@ var Disabled = []string{
 }
 
 // dhcpcd ships disabled and no rc starts it.
-var Enabled = []string{"dhcpcd-wlan0"}
+var Enabled = []string{layout.DHCPService}
 
 func Enable(rc string, names map[string]bool) (string, []string) {
 	lines := strings.Split(rc, "\n")
