@@ -125,7 +125,6 @@ func build() *Player {
 		Sound:    speaker.Sound(),
 		Rate:     speaker.Rate,
 		Channels: speaker.Channels,
-		DuckDB:   func() float64 { return config.Get().Media.DuckDB },
 		Volume:   mediaVolume{p},
 		Changed:  p.refresh,
 		Device:   component.DevicePlayback,

@@ -2,6 +2,7 @@ package call
 
 import (
 	"context"
+	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/audio/tone"
 
@@ -19,6 +20,8 @@ func (device) Play(pcm []int16) {
 }
 
 func (device) Queued() int { return speaker.Get().Lane(config.StreamVoice).Queued() }
+
+func (device) Lead() time.Duration { return speaker.Get().Lane(config.StreamVoice).Lead() }
 
 func (device) Claim(name string, run func(context.Context) error) {
 	speaker.Sound().

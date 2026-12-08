@@ -1,9 +1,11 @@
 package speaker
 
 import (
-	"encoding/binary"
 	"math"
 	"testing"
+
+	"github.com/ygelfand/libcountertop/pkg/audio/aec"
+	"github.com/ygelfand/libcountertop/pkg/audio/mix"
 
 	"github.com/ygelfand/echolocal/internal/config"
 )
@@ -20,28 +22,27 @@ func (r *recorder) Render(at uint64, out []int16) {
 	}
 }
 
-func played(t *testing.T, p *Player) []int16 {
+func playedAt(t *testing.T, p *Player, from uint64) []int16 {
 	t.Helper()
 
-	buf := make([]byte, period*Channels*2)
-	p.fill(buf)
-
-	got := make([]int16, period*Channels)
-	for i := range got {
-		got[i] = int16(binary.LittleEndian.Uint16(buf[i*2:]))
-	}
-	return got
+	parts, _, _ := p.engine.Parts(from, period*Channels)
+	out := make([]int16, period*Channels)
+	p.Render(parts, out)
+	return out
 }
 
+func played(t *testing.T, p *Player) []int16 { return playedAt(t, p, 0) }
+
 func newTestPlayer() *Player {
-	p := &Player{}
+	p := &Player{room: aec.NewRing(Rate)}
+	p.engine = mix.NewEngine(mix.Format{Rate: Rate, Channels: Channels, Period: period}, p)
 	p.SetVolume(VolumeSteps)
 	return p
 }
 
 func TestNothingAttachedPlaysTheQueueAlone(t *testing.T) {
 	p := newTestPlayer()
-	p.bus.Push(config.StreamMedia, []int16{100, 200, 300})
+	p.engine.Push(config.StreamMedia, []int16{100, 200, 300})
 
 	got := played(t, p)
 
@@ -55,7 +56,7 @@ func TestNothingAttachedPlaysTheQueueAlone(t *testing.T) {
 
 func TestASourceIsSummedWithTheQueue(t *testing.T) {
 	p := newTestPlayer()
-	p.bus.Push(config.StreamMedia, []int16{100, 200})
+	p.engine.Push(config.StreamMedia, []int16{100, 200})
 	p.Attach(&recorder{fill: 10})
 
 	got := played(t, p)
@@ -70,7 +71,7 @@ func TestASourceIsSummedWithTheQueue(t *testing.T) {
 
 func TestSummingTwoLoudThingsClampsInsteadOfWrapping(t *testing.T) {
 	p := newTestPlayer()
-	p.bus.Push(config.StreamMedia, []int16{math.MaxInt16 - 10})
+	p.engine.Push(config.StreamMedia, []int16{math.MaxInt16 - 10})
 	p.Attach(&recorder{fill: 1000})
 
 	if got := played(t, p)[0]; got != math.MaxInt16 {
@@ -83,13 +84,29 @@ func TestTheSourceIsAskedForTheFramesAboutToBePlayed(t *testing.T) {
 	rec := &recorder{}
 	p.Attach(rec)
 
-	played(t, p)
-	p.written.Add(period)
-	played(t, p)
+	playedAt(t, p, 0)
+	playedAt(t, p, period)
 
 	want := []uint64{0, period}
 	if len(rec.at) != 2 || rec.at[0] != want[0] || rec.at[1] != want[1] {
 		t.Errorf("asked at %v, want %v", rec.at, want)
+	}
+}
+
+func TestSpeakersInTheRoomAreKeptForTheEchoReference(t *testing.T) {
+	p := newTestPlayer()
+	out := make([]int16, period*Channels)
+	room := make([]int16, period*Channels)
+	room[2], room[3] = 400, 200
+	p.Played(out, room, 0)
+
+	got := make([]int16, 2)
+	if !p.Room(0, got) || got[1] != 300 {
+		t.Errorf("the room reads %v, want the speaker's mono 300 at frame 1", got)
+	}
+	p.Played(out, nil, period)
+	if p.Room(period, got) {
+		t.Error("with no speaker in the room there is still a room to read")
 	}
 }
 
@@ -106,7 +123,7 @@ func TestDetachingStopsTheSource(t *testing.T) {
 func TestTheSourceFollowsTheMediaLevelLive(t *testing.T) {
 	p := newTestPlayer()
 	p.Attach(&recorder{fill: 10000})
-	p.bus.Push(config.StreamVoice, []int16{1000})
+	p.engine.Push(config.StreamVoice, []int16{1000})
 
 	p.SetLevel(config.StreamMedia, 60)
 	p.SetLevel(config.StreamVoice, 100)

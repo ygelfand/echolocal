@@ -84,7 +84,7 @@ func newMediaCmd() *cobra.Command {
 				fmt.Fprintf(out, "queued %5d frames, %d seams\n", p.Queued(), p.Splices())
 			}
 
-			time.Sleep(sound.HardwareTail)
+			time.Sleep(p.Latency())
 			fmt.Fprintf(out, "finished, %d seams\n", p.Splices())
 			return nil
 		},

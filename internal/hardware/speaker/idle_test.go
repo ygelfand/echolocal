@@ -3,8 +3,6 @@ package speaker
 import (
 	"testing"
 	"time"
-
-	"github.com/ygelfand/echolocal/internal/config"
 )
 
 var start = time.Date(2026, 11, 10, 12, 0, 0, 0, time.UTC)
@@ -61,29 +59,6 @@ func TestAudioRestartsTheIdleClock(t *testing.T) {
 	}
 	if got := g.next(false, true, start.Add(idleAfter*2)); got != ampOff {
 		t.Errorf("a full idle time after the audio got %v, want off", got)
-	}
-}
-
-func TestFillReportsSilence(t *testing.T) {
-	p := newTestPlayer()
-	if p.fill(make([]byte, period*Channels*2)) {
-		t.Error("an empty bus was reported as playing")
-	}
-}
-
-func TestFillReportsQueuedAudio(t *testing.T) {
-	p := newTestPlayer()
-	p.bus.Push(config.StreamMedia, make([]int16, period*Channels))
-	if !p.fill(make([]byte, period*Channels*2)) {
-		t.Error("queued audio was reported as silence")
-	}
-}
-
-func TestFillReportsAnAttachedSource(t *testing.T) {
-	p := newTestPlayer()
-	p.Attach(&recorder{})
-	if !p.fill(make([]byte, period*Channels*2)) {
-		t.Error("an attached source was reported as silence")
 	}
 }
 

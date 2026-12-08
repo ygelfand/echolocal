@@ -42,7 +42,7 @@ func TestListenerBehindKeepsEveryFrame(t *testing.T) {
 	defer stop()
 
 	for i := range behind {
-		s.broadcast(captured(i, false))
+		s.broadcast(captured(i, false), 0)
 	}
 
 	for i := range behind {
@@ -67,7 +67,7 @@ func TestCancelledFramesAreNotOneBuffer(t *testing.T) {
 	defer stop()
 
 	for i := range behind {
-		s.broadcast(captured(i, true))
+		s.broadcast(captured(i, true), 0)
 	}
 	if !s.Cancelling() {
 		t.Fatal("the canceller did not engage")

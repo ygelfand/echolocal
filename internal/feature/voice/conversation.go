@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/ygelfand/libcountertop/pkg/assistant/turn"
-	"github.com/ygelfand/libcountertop/pkg/audio/sound"
 	sharedwake "github.com/ygelfand/libcountertop/pkg/inference/wake"
 	"github.com/ygelfand/libcountertop/pkg/inference/wakeslots"
 
@@ -39,16 +38,16 @@ func (s voiceSound) Duck() func() { return s.Backgrounds().Duck() }
 
 func dependencies() turn.Dependencies {
 	return turn.Dependencies{
-		Source:       mic.Get(),
-		Speaker:      speaker.Get(),
-		Sound:        voiceSound{speaker.Sound()},
-		Player:       media.Get(),
-		Log:          activity.Get(),
-		Recorder:     recording.Get(),
-		Models:       func() []sharedwake.Model { return wake.Lib().Ours() },
-		HardwareTail: sound.HardwareTail,
-		Failure:      feedback.Failure,
-		Cancelled:    feedback.Cancelled,
+		Source:    mic.Get(),
+		Speaker:   speaker.Get(),
+		Sound:     voiceSound{speaker.Sound()},
+		Player:    media.Get(),
+		Log:       activity.Get(),
+		Recorder:  recording.Get(),
+		Models:    func() []sharedwake.Model { return wake.Lib().Ours() },
+		Latency:   speaker.Get().Latency,
+		Failure:   feedback.Failure,
+		Cancelled: feedback.Cancelled,
 		Words: turn.Words{
 			Settings: config.WakeSection,
 			Speaker:  speaker.Sound(),

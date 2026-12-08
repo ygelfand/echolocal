@@ -85,7 +85,7 @@ func TestReplayPipeline(t *testing.T) {
 				s.Freeze(v.frozen)
 			}
 			for at := 0; at+FrameSamples <= n; at += FrameSamples {
-				s.broadcast(replayRaw(mic[at:at+FrameSamples], ref[at:at+FrameSamples]))
+				s.broadcast(replayRaw(mic[at:at+FrameSamples], ref[at:at+FrameSamples]), 0)
 				f := <-frames
 				if pass == 0 && !v.cold {
 					continue

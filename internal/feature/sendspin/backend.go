@@ -1,8 +1,10 @@
 package sendspin
 
 import (
+	"time"
+
 	core "github.com/ygelfand/libcountertop/pkg/audio/sendspin"
-	"github.com/ygelfand/libcountertop/pkg/audio/sound"
+
 	sharedvolume "github.com/ygelfand/libcountertop/pkg/audio/volume"
 	sharedplayer "github.com/ygelfand/libcountertop/pkg/media/sendspin"
 
@@ -16,15 +18,13 @@ const Port = core.Port
 
 type outputSink struct{ p *speaker.Player }
 
-func (s outputSink) Attach(r core.Renderer) { s.p.Attach(r) }
-func (s outputSink) Written() uint64        { return s.p.Written() }
+func (s outputSink) Attach(r core.Renderer)     { s.p.Attach(r) }
+func (s outputSink) FrameAt(t time.Time) uint64 { return s.p.Engine().FrameAt(t) }
 
 func newOutput() *core.Output {
 	return core.NewOutput(outputSink{speaker.Get()}, core.Controls{
-		Volume:       sharedvolume.For(media.Get().Levels, config.StreamMedia),
-		Media:        media.Get(),
-		Settings:     config.MediaSection,
-		HardwareTail: sound.HardwareTail,
+		Volume: sharedvolume.For(media.Get().Levels, config.StreamMedia),
+		Media:  media.Get(),
 	})
 }
 

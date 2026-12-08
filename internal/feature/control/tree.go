@@ -9,6 +9,7 @@ import (
 	harness "github.com/ygelfand/libcountertop/pkg/runtime/control"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/alarmcmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/blecmd"
+	"github.com/ygelfand/libcountertop/pkg/runtime/control/btcmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/firmwarecmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/i2ccmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/mixercmd"
@@ -18,6 +19,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/voiceprintcmd"
 
 	"github.com/ygelfand/echolocal/internal/android/prop"
+	"github.com/ygelfand/echolocal/internal/feature/a2dp"
 	"github.com/ygelfand/echolocal/internal/feature/alarm"
 	"github.com/ygelfand/echolocal/internal/feature/discovery"
 	"github.com/ygelfand/echolocal/internal/feature/firmware"
@@ -48,6 +50,7 @@ func (c *Control) tree() *cobra.Command {
 	t.Top(setCommand())
 	t.Top(firmwarecmd.Command(firmware.Get))
 	t.Top(blecmd.Command(ble.Get()))
+	t.Top(btcmd.Command(a2dp.Get(), "echolocal"))
 	t.Top(netcmd.Command(layout.WifiIface))
 	t.Top(timercmd.Command(timer.Get))
 	showing(t)

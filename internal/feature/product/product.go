@@ -7,7 +7,6 @@ import (
 
 	"github.com/ygelfand/echolocal/internal/component"
 	"github.com/ygelfand/echolocal/internal/feature/homeassistant"
-	"github.com/ygelfand/echolocal/internal/feature/shell"
 	"github.com/ygelfand/echolocal/internal/feature/states"
 	"github.com/ygelfand/echolocal/internal/layout"
 )
@@ -21,7 +20,7 @@ var get = sync.OnceValue(func() sharedproduct.Context {
 		Controller: homeassistant.Get(),
 		States:     states.Get(),
 		Settings:   &component.Settings,
-		Redraw:     func() { shell.Get().Redraw() },
+		Redraw:     redraw,
 		Screen:     component.DeviceScreen,
 		Camera:     component.DeviceCamera,
 	}

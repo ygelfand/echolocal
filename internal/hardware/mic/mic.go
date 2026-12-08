@@ -14,12 +14,14 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/audio/alsa"
 	"github.com/ygelfand/libcountertop/pkg/audio/capture"
 	"github.com/ygelfand/libcountertop/pkg/audio/level"
+	"github.com/ygelfand/libcountertop/pkg/audio/resample"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 	"github.com/ygelfand/libcountertop/pkg/runtime/service"
 
 	"github.com/ygelfand/echolocal/internal/android/prop"
 	"github.com/ygelfand/echolocal/internal/component"
 	"github.com/ygelfand/echolocal/internal/config"
+	"github.com/ygelfand/echolocal/internal/hardware/speaker"
 	"github.com/ygelfand/echolocal/internal/lib/audio"
 	"github.com/ygelfand/echolocal/internal/lib/subband"
 )
@@ -75,6 +77,10 @@ type Source struct {
 	ref  []int16
 	hold int
 
+	aligned  aec.Align
+	room     []int16
+	roomDown *resample.Rational
+
 	lowCut *lowCut
 
 	suppress *aec.Preprocessor
@@ -118,6 +124,8 @@ func New() *Source {
 		cancel:     newCanceller(aec.Taps),
 		cancelling: cfg.Cancel,
 		lowCut:     newLowCut(lowCutHz),
+		aligned:    aec.Align{Rate: speaker.Rate},
+		roomDown:   resample.NewRational(speaker.Rate, Rate, 1),
 	}
 	s.finder.hold = 1
 	s.facing.Store(-1)
@@ -202,6 +210,7 @@ func Acquire() (*Source, error) {
 
 type stream interface {
 	Read(buf []byte) (int, error)
+	Delay() (int, error)
 	Close() error
 }
 
@@ -315,6 +324,8 @@ func (s *Source) Run(ctx context.Context) error {
 		return errors.New("mic: the capture device is not held")
 	}
 	raw := make([]byte, FrameSamples*Channels*Bits/8)
+	spk := speaker.Get()
+	var read uint64
 
 	var overruns uint64
 	report := time.NewTicker(dropReport)
@@ -347,7 +358,9 @@ func (s *Source) Run(ctx context.Context) error {
 		if filled += n; filled < len(raw) {
 			continue
 		}
-		s.broadcast(raw)
+		read += FrameSamples
+		s.observe(pcm, spk, read)
+		s.broadcast(raw, read-FrameSamples)
 		filled = 0
 	}
 }
@@ -369,7 +382,24 @@ func (s *Source) reportDrops() {
 	}
 }
 
-func (s *Source) broadcast(raw []byte) {
+const upsampled = speaker.Rate / Rate
+
+func (s *Source) observe(pcm stream, spk *speaker.Player, read uint64) {
+	pending, err := pcm.Delay()
+	if err != nil {
+		return
+	}
+	at := time.Now()
+	playing, played, ok := spk.Playing()
+	if !ok {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.aligned.Observe((read+uint64(max(pending, 0)))*upsampled, at, playing, played)
+}
+
+func (s *Source) broadcast(raw []byte, first uint64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -377,7 +407,7 @@ func (s *Source) broadcast(raw []byte) {
 	frame := s.mixer.Mix(mics)
 	heard := frame
 
-	sounding := s.sounding(raw, len(mics[CenterMic]))
+	sounding := s.sounding(raw, len(mics[CenterMic]), first)
 	s.SetPlayback(sounding)
 
 	quiet := s.suppress != nil

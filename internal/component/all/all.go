@@ -2,6 +2,7 @@ package all
 
 import (
 	_ "github.com/ygelfand/echolocal/internal/android/setup"
+	_ "github.com/ygelfand/echolocal/internal/feature/a2dp"
 	_ "github.com/ygelfand/echolocal/internal/feature/access"
 	_ "github.com/ygelfand/echolocal/internal/feature/activity"
 	_ "github.com/ygelfand/echolocal/internal/feature/airplay"

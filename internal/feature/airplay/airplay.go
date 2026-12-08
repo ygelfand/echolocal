@@ -50,7 +50,7 @@ var get = sync.OnceValue(func() *Receiver {
 				slog.Error("opening the airplay ports failed", "err", err)
 			}
 		},
-		Latency:  speaker.Get().Latency,
+		Lead:     speaker.Get().Lane(config.StreamMedia).Lead,
 		Volume:   mediaVolume{},
 		Rate:     speaker.Rate,
 		Channels: speaker.Channels,

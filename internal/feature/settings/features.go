@@ -40,6 +40,12 @@ func featuresPage() *sharedshell.Page {
 					return sharedsettings.BluetoothSpeakerPage(a2dp.Get())
 				},
 			},
+			{
+				Key: "features.output",
+				Page: func() sharedshell.View {
+					return sharedsettings.NewBluetoothOutPage(a2dp.Get(), shell.Get()).Page()
+				},
+			},
 			{Key: "features.rtsp", Page: func() sharedshell.View { return streamPage() }},
 			{
 				Key: "features.mealie",

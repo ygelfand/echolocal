@@ -122,6 +122,17 @@ func (p *paired) Read(buf []byte) (int, error) {
 	return frames * frameBytes, nil
 }
 
+func (p *paired) Delay() (int, error) {
+	if p.mics == nil {
+		return 0, errors.New("mic: the paired capture is not open")
+	}
+	pending, err := p.mics.Delay()
+	if err != nil {
+		return 0, err
+	}
+	return pending*Rate/micRate + len(p.micOut)/micChannels, nil
+}
+
 func (p *paired) fill() error {
 	if err := p.read(p.ref, p.refRaw); err != nil {
 		return err

@@ -9,7 +9,7 @@ import (
 func TestOneDriverHearsBothChannels(t *testing.T) {
 	p := newTestPlayer()
 	p.routing = route{out: OutputSpeaker, speaker: true}
-	p.bus.Push(config.StreamMedia, []int16{100, 300})
+	p.engine.Push(config.StreamMedia, []int16{100, 300})
 
 	got := played(t, p)
 	if got[0] != 200 || got[1] != 200 {
@@ -20,7 +20,7 @@ func TestOneDriverHearsBothChannels(t *testing.T) {
 func TestTwoDriversKeepLeftAndRight(t *testing.T) {
 	p := newTestPlayer()
 	p.routing, p.stereo = route{out: OutputSpeaker, speaker: true}, true
-	p.bus.Push(config.StreamMedia, []int16{100, 300})
+	p.engine.Push(config.StreamMedia, []int16{100, 300})
 
 	got := played(t, p)
 	if got[0] != 100 || got[1] != 300 {

@@ -5,7 +5,9 @@ import (
 
 	"github.com/ygelfand/libcountertop/pkg/audio/aec"
 	"github.com/ygelfand/libcountertop/pkg/audio/capture"
+	sharedmix "github.com/ygelfand/libcountertop/pkg/audio/mix"
 
+	"github.com/ygelfand/echolocal/internal/hardware/speaker"
 	"github.com/ygelfand/echolocal/internal/lib/audio"
 )
 
@@ -57,12 +59,13 @@ func (s *Source) cancelCenter(mics [][]int16, after func(int, []int16)) []int16 
 	return out
 }
 
-func (s *Source) sounding(raw []byte, n int) bool {
+func (s *Source) sounding(raw []byte, n int, first uint64) bool {
 	if cap(s.ref) < n {
 		s.ref = make([]int16, n)
 	}
 	s.ref = s.ref[:n]
 	referenceInto(raw, s.ref)
+	s.addRoom(first, n)
 
 	switch {
 	case playing(s.ref):
@@ -73,6 +76,27 @@ func (s *Source) sounding(raw []byte, n int) bool {
 		return false
 	}
 	return true
+}
+
+func (s *Source) addRoom(first uint64, n int) {
+	from, ok := s.aligned.Start(first * upsampled)
+	if !ok {
+		s.roomDown.Reset()
+		return
+	}
+	if cap(s.room) < n*upsampled {
+		s.room = make([]int16, n*upsampled)
+	}
+	s.room = s.room[:n*upsampled]
+	if !speaker.Get().Room(from, s.room) {
+		s.roomDown.Reset()
+		return
+	}
+	for i, v := range s.roomDown.Run(s.room) {
+		if i < len(s.ref) {
+			s.ref[i] = sharedmix.Clamp(int32(s.ref[i]) + int32(v))
+		}
+	}
 }
 
 func playing(ref []int16) bool {
