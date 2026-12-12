@@ -65,7 +65,8 @@ func showing(t *harness.Tree) {
 		doorbellcmd.Command(doorbell.Get),
 		homealarmcmd.Command(homealarm.Get, homealarm.Shown),
 		thermostatcmd.Command(thermostat.Get, thermostat.Shown),
-		castcmd.Command(chromecast.Page),
 	)
 	t.Top(homecmd.Commands(homeassistant.Get())...)
 }
+
+func castPage() func() castcmd.Page { return chromecast.Page }

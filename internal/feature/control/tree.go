@@ -10,6 +10,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/alarmcmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/blecmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/btcmd"
+	"github.com/ygelfand/libcountertop/pkg/runtime/control/castcmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/firmwarecmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/i2ccmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/mixercmd"
@@ -21,6 +22,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/android/prop"
 	"github.com/ygelfand/echolocal/internal/feature/a2dp"
 	"github.com/ygelfand/echolocal/internal/feature/alarm"
+	"github.com/ygelfand/echolocal/internal/feature/chromecast"
 	"github.com/ygelfand/echolocal/internal/feature/discovery"
 	"github.com/ygelfand/echolocal/internal/feature/firmware"
 	"github.com/ygelfand/echolocal/internal/feature/media"
@@ -53,6 +55,7 @@ func (c *Control) tree() *cobra.Command {
 	t.Top(btcmd.Command(a2dp.Get(), "echolocal"))
 	t.Top(netcmd.Command(layout.WifiIface))
 	t.Top(timercmd.Command(timer.Get))
+	t.Top(castcmd.Command(castPage(), func() castcmd.Groups { return chromecast.Get() }))
 	showing(t)
 	return t.Root()
 }

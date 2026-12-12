@@ -6,10 +6,13 @@ import (
 	"net/http"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/audio/resample"
+	"github.com/ygelfand/libcountertop/pkg/audio/timed"
 	"github.com/ygelfand/libcountertop/pkg/audio/volume"
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
+	"github.com/ygelfand/libcountertop/pkg/media/castgroups"
 	"github.com/ygelfand/libcountertop/pkg/media/castreceiver"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
@@ -49,7 +52,11 @@ func Get() *castreceiver.Receiver { return get() }
 type receiver struct{ *castreceiver.Receiver }
 
 func (r *receiver) Run(ctx context.Context) error {
-	if err := firewall.Open(firewall.Cast, cast.Port, cast.SetupPort); err != nil {
+	if err := firewall.Allow(
+		firewall.Cast,
+		[]int{cast.Port, cast.SetupPort, cast.ZonePort},
+		[]int{cast.ZonePort, castgroups.AudioPort},
+	); err != nil {
 		slog.Error("opening the cast ports failed", "err", err)
 	}
 	return r.Receiver.Run(ctx)
@@ -85,7 +92,13 @@ func build() *castreceiver.Receiver {
 				return timesync.Get().Synced.Listen(func(clock.Sync) { do() })
 			},
 			Volume: mediaVolume{},
-			Video:  pictures(),
+			GroupOutput: timed.NewOutput("cast group", groupSink{speaker.Get()}, timed.Controls{
+				Volume: volume.For(media.Get().Levels, config.StreamMedia),
+				Media:  media.Get(),
+			}),
+			GroupTurns: speaker.Sound().Backgrounds(),
+			GroupMedia: media.Get(),
+			Video:      pictures(),
 			Output: func(ended func()) playback.Output {
 				o := playout.New()
 				o.SetEnded(ended)
@@ -103,6 +116,11 @@ func build() *castreceiver.Receiver {
 	component.Settings.Add(r.Settings())
 	return r
 }
+
+type groupSink struct{ p *speaker.Player }
+
+func (s groupSink) Attach(r timed.Renderer)    { s.p.Attach(r) }
+func (s groupSink) FrameAt(t time.Time) uint64 { return s.p.Engine().FrameAt(t) }
 
 type mediaVolume struct{}
 
