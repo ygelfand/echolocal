@@ -215,8 +215,8 @@ github.com/pierrec/lz4/v4 v4.1.14 h1:+fL8AQEZtz/ijeNnpduH0bROTu0O3NZAlPjQxGn8LwE
 github.com/pierrec/lz4/v4 v4.1.14/go.mod h1:gZWDp/Ze/IJXGXf23ltt2EXimqmTUXEy0GFuRQyBid4=
 github.com/pion/datachannel v1.6.3 h1:HZAYLpunVI0xi057ZiANl558d0uSpomcWw4UEPz3qXs=
 github.com/pion/datachannel v1.6.3/go.mod h1:oRmkXVVXxkUbqa8MatgdNHW29kvtQY3HUdjJQsfv2GE=
-github.com/pion/dtls/v3 v3.1.9 h1:rpeycmLIkc4krpk1IxP7+39o11QdCXbmV9+FGi9yZJ8=
-github.com/pion/dtls/v3 v3.1.9/go.mod h1:iKFQNYrjsN2TiA2YKKMqB9MOZaFpjFULBI/A4sW0eyc=
+github.com/pion/dtls/v3 v3.1.13 h1:oWNjsoF3xUPDhzOuE8U42ql1BtVzWc8X4Asiz9BKwYk=
+github.com/pion/dtls/v3 v3.1.13/go.mod h1:iKFQNYrjsN2TiA2YKKMqB9MOZaFpjFULBI/A4sW0eyc=
 github.com/pion/ice/v4 v4.4.4 h1:nPhqLkf8NoE9O8NBKd3Xo2NNc2PlBMdM07tWZ+IH/i8=
 github.com/pion/ice/v4 v4.4.4/go.mod h1:vkrbLwF98P/DJuCKoAmOQY4FJ7dJPI5VcBFOO3kyYx0=
 github.com/pion/interceptor v0.1.49 h1:iyBsNHRoLNNXZiJA/DdGvJgdyfS8YWDCzxIAlVjt5nY=
@@ -306,8 +306,8 @@ github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e h1:JVG44RsyaB9T2KIHavM
 github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e/go.mod h1:RbqR21r5mrJuqunuUZ/Dhy/avygyECGrLceyNeo4LiM=
 github.com/ygelfand/go-esphome-device v0.0.24 h1:fx8Ib4LcGt2T1IrA2Ove4Ixr9SYHSiPXea07RKf/RLQ=
 github.com/ygelfand/go-esphome-device v0.0.24/go.mod h1:wCDvFZ4VYe1sq+pOQz7NhbELA1HwvcNrCxdle+hjZcs=
-github.com/ygelfand/libcountertop v0.1.1-0.20261213020614-a62cc6f7ed36 h1:WjQadnh0XTaH2tfuJL0ABBuPQQ0mu1FK/hzBar69ZLQ=
-github.com/ygelfand/libcountertop v0.1.1-0.20261213020614-a62cc6f7ed36/go.mod h1:64AJ/bWeCckWqFQYSMS7DE6BsJiVzQx8Z7AkXyYWvVU=
+github.com/ygelfand/libcountertop v0.1.1-0.20261213021733-bfe4e4284ed2 h1:psj0n3rPNzT0WJm2LYQixrhVeWfyDb3jOO26rg0IxUQ=
+github.com/ygelfand/libcountertop v0.1.1-0.20261213021733-bfe4e4284ed2/go.mod h1:+jojFC30TiOQkpSfpKtXzngil8ONiHg8gm0RIMC3PUg=
 github.com/ygelfand/plexgo v0.31.7 h1:/7vuEcKlDeE4N3zXPTsZc2NiBaEbchOhCO9S4xWFt4M=
 github.com/ygelfand/plexgo v0.31.7/go.mod h1:2ktmVeO5LOHt63ym3KlyMOTr+J0bWCj07Y5jKcyvY+Q=
 github.com/ygelfand/reolinkproxy v0.0.0-20261026000641-3a2fddcfed4f h1:am3mVXsua7qzoNwvd1UYBZf7EIx8ZkhPeCLw1DqlAiY=
