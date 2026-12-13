@@ -30,7 +30,7 @@ var get = sync.OnceValue(func() *firmware.Firmware[update.Manifest] {
 		Reconnect: func() { component.Reconnect.Emit(struct{}{}) },
 		ListPath:  layout.ReleasesPath,
 	})
-	component.Settings.Add(f.Controls())
+	component.Settings.Add(f.Controls(), custom(f))
 	component.Subscribed.Listen(func(struct{}) {
 		safe.Go("update announce", f.Announce)
 		f.ListLater()
@@ -61,6 +61,13 @@ func (source) Fetch(ctx context.Context, label string) (update.Manifest, error) 
 	if !ok {
 		c = update.Stable
 	}
+	if c == update.Custom {
+		s, err := update.ParseSource(config.Get().UpdateSource.Source)
+		if err != nil {
+			return update.Manifest{}, err
+		}
+		return s.Fetch(ctx)
+	}
 	return update.Fetch(ctx, c)
 }
 
@@ -77,11 +84,23 @@ func (source) Restart(why string) { update.Restart(why) }
 func (source) Builds(
 	ctx context.Context,
 ) ([]releases.Release, error) {
-	return update.Releases(ctx)
+	return update.Releases(ctx, repo())
 }
 
 func (source) FetchBuild(ctx context.Context, version string) (update.Manifest, error) {
-	return update.FetchTag(ctx, version)
+	return update.FetchTag(ctx, repo(), version)
+}
+
+// repo lists other versions from the custom repository while the custom channel follows one.
+func repo() string {
+	c := config.Get()
+	if c.Update.Channel != update.Custom.Label() {
+		return update.Official
+	}
+	if s, err := update.ParseSource(c.UpdateSource.Source); err == nil && s.Repo != "" {
+		return s.Repo
+	}
+	return update.Official
 }
 
 func (source) RolledBack() string { return update.RolledBack() }

@@ -81,18 +81,18 @@ func Fetch(ctx context.Context, c Channel) (Manifest, error) {
 	return m, m.Valid()
 }
 
-func FetchTag(ctx context.Context, tag string) (Manifest, error) {
+func FetchTag(ctx context.Context, repo, tag string) (Manifest, error) {
 	return At(ctx, releases.Manifest(repo, tag))
 }
 
-func Releases(ctx context.Context) ([]releases.Release, error) {
+func Releases(ctx context.Context, repo string) ([]releases.Release, error) {
 	all, err := releases.List(ctx, repo)
 	if err != nil {
 		return nil, err
 	}
 	var fits []releases.Release
 	for _, r := range all {
-		m, err := FetchTag(ctx, r.Tag)
+		m, err := FetchTag(ctx, repo, r.Tag)
 		if err != nil {
 			slog.Debug("skipping a release", "version", r.Tag, "err", err)
 			continue

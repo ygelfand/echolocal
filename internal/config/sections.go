@@ -71,4 +71,9 @@ var (
 		func() *storage.Store[Config] { return store().Store },
 		func(c *Config) *schema.Lounge { return &c.Lounge },
 	)
+
+	UpdateSourceSection = storage.Bind(
+		func() *storage.Store[Config] { return store().Store },
+		func(c *Config) *UpdateSource { return &c.UpdateSource },
+	)
 )
