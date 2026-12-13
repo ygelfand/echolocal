@@ -29,11 +29,12 @@ func extendAlarms(look *widgets.UI, o *screens.Options, _ func() *screens.App) {
 		Shell:  shell.Get(),
 		Alarms: alarm.Get(),
 		Tones:  alerts.Get().Tones,
+		UI:     look,
 	})
 	apps.Get().Add(wake.App())
 	timers := timerapp.New(timerapp.Options{UI: look, Shell: shell.Get(), Timers: timer.Get()})
 	apps.Get().Add(timers.App())
-	o.Views = append(o.Views, timers.Screen)
+	o.Views = append(o.Views, timers.Screen, wake.Screen)
 	o.Alarms = alarm.Get()
 	light := dawnview.NewLight(
 		shell.Get(),

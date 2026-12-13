@@ -32,7 +32,7 @@ var Get = sync.OnceValue(func() *Apps {
 		Shell:    shell.Get(),
 		Wake:     func() { idle.Get().Wake() },
 	})}
-	component.Settings.Add(a.Settings())
+	component.Settings.Add(a.Settings(), a.SectionSettings())
 	drawer.Get().Add(a.Rail())
 	drawer.Get().AddList(a.Dock)
 	return a
