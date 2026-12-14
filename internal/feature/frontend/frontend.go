@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"sync"
 
+	sharedtimer "github.com/ygelfand/libcountertop/pkg/assistant/timer"
 	"github.com/ygelfand/libcountertop/pkg/homeassistant/people"
 	"github.com/ygelfand/libcountertop/pkg/input/textentry"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
@@ -21,8 +22,11 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/call"
 	"github.com/ygelfand/echolocal/internal/feature/dhcp"
 	"github.com/ygelfand/echolocal/internal/feature/discovery"
+	"github.com/ygelfand/echolocal/internal/feature/feedback"
+	"github.com/ygelfand/echolocal/internal/feature/firmware"
 	"github.com/ygelfand/echolocal/internal/feature/homeassistant"
 	"github.com/ygelfand/echolocal/internal/feature/network"
+	"github.com/ygelfand/echolocal/internal/feature/timer"
 	"github.com/ygelfand/echolocal/internal/feature/voicematch"
 	"github.com/ygelfand/echolocal/internal/feature/web"
 	"github.com/ygelfand/echolocal/internal/layout"
@@ -35,6 +39,7 @@ func (c componentFrontend) Restore(cfg config.Config) { c.API.Restore(cfg.Fronte
 var get = sync.OnceValue(func() *webapi.API {
 	pages := map[string]http.Handler{
 		"alarms":    alarm.Get().Handler(alerts.Get().Tones),
+		"timers":    sharedtimer.Handler(timer.Get()),
 		"call":      call.Get().Handler(discovery.Get().Peers),
 		"broadcast": broadcast.Get().WebHandler(),
 		"voices":    voicematch.Get().Handler(householdPeople),
@@ -59,7 +64,14 @@ var get = sync.OnceValue(func() *webapi.API {
 			}
 			return ""
 		},
-		Wifi: network.Get().Wifi(),
+		Wifi:     network.Get().Wifi(),
+		Firmware: firmware.Get(),
+		Sounds: map[string]webapi.Sounds{
+			"feedback": feedback.Get(),
+			"alerts":   alerts.Get(),
+		},
+		Tones:     alerts.Get(),
+		AppGroups: appGroups(),
 	})
 	component.Settings.Add(a.Controls())
 	return a

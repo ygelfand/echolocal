@@ -10,7 +10,9 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/input/textentry"
 	"github.com/ygelfand/libcountertop/pkg/input/touch"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/screencmd"
+	"github.com/ygelfand/libcountertop/pkg/runtime/webapi"
 
+	"github.com/ygelfand/echolocal/internal/feature/apps"
 	"github.com/ygelfand/echolocal/internal/hardware/display"
 	hwtouch "github.com/ygelfand/echolocal/internal/hardware/touch"
 )
@@ -24,3 +26,6 @@ func addDesktop(pages map[string]http.Handler, input *textentry.Controller) {
 		input,
 	)
 }
+
+// appGroups lets the web page edit the Apps screen's sections, on a device with a screen.
+func appGroups() webapi.AppGroups { return apps.Get() }
