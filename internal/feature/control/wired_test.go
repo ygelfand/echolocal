@@ -55,8 +55,6 @@ var coverage = settingtest.Shared.With(settingtest.Coverage{
 		"Lounge.Music":    "the same",
 		"Lounge.Video":    "the same",
 		"Lounge.OnDemand": "the same",
-
-		"UpdateSource.Source": "the custom update channel's source",
 	},
 })
 

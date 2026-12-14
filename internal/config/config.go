@@ -11,12 +11,11 @@ import (
 type Config struct {
 	schema.Shared
 
-	Device       Device       `json:"-"`
-	Speaker      Speaker      `json:"speaker"`
-	Volume       Volume       `json:"volume"`
-	Microphone   Microphone   `json:"microphone"`
-	Ring         Ring         `json:"ring"`
-	UpdateSource UpdateSource `json:"update_source"`
+	Device     Device     `json:"-"`
+	Speaker    Speaker    `json:"speaker"`
+	Volume     Volume     `json:"volume"`
+	Microphone Microphone `json:"microphone"`
+	Ring       Ring       `json:"ring"`
 
 	Lounge schema.Lounge `json:"lounge,omitzero"`
 }
