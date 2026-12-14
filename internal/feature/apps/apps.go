@@ -28,6 +28,7 @@ type Apps struct{ *sharedapps.Apps }
 var Get = sync.OnceValue(func() *Apps {
 	a := &Apps{sharedapps.New(sharedapps.Options{
 		Settings: config.AppsSection,
+		Screen:   config.ScreenSection,
 		DeviceID: component.DeviceScreen,
 		Shell:    shell.Get(),
 		Wake:     func() { idle.Get().Wake() },
