@@ -3,6 +3,8 @@ title: Updates
 description: Updating from Home Assistant, the screen or ADB, and installing another version.
 ---
 
+import { Aside } from '@astrojs/starlight/components';
+
 ## From Home Assistant
 
 New versions show up under **Settings → Updates** through the device's **Firmware** entity.
@@ -38,8 +40,34 @@ progress, and **Update outcome** fires when an update finishes or fails.
 
 - **Stable** (`stable`): releases
 - **Development** (`dev`): the latest builds, for trying fixes early
+- **Custom** (`custom`): follows **Custom update source** (`custom_source`), for running builds
+  of your own. Set the source on the device's web page under **System**, then pick **Custom**. It
+  takes either:
+  - a GitHub repository, as `owner/echolocal` or its `https://github.com/...` address: the newest
+    release there, prereleases included, the way **Development** follows this project. **Other
+    versions** then lists that repository's releases
+  - the `http` or `https` address of a `manifest.json`, anywhere, your own network included, or a
+    path on the device such as `/data/local/tmp/manifest.json`
 
 Only newer builds are offered.
+
+<Aside type="caution">
+The custom channel installs whatever its source names, and the device runs it as root. Point it
+only at a repository, server or file you control.
+</Aside>
+
+### Publishing to your fork
+
+`make release-dev-local` builds this working tree and publishes it as a prerelease, with its
+manifest, on the repository you name. It needs the `gh` CLI signed in and `goreleaser`:
+
+```sh
+GH_REPO=<owner>/echolocal make release-dev-local REPO=<owner>/echolocal
+```
+
+Then set **Custom update source** to `<owner>/echolocal` and press **Check for updates**.
+Downloads from GitHub go through Home Assistant when **Download through Home Assistant** is on; a
+manifest address elsewhere is always fetched directly.
 
 ## Other versions
 
