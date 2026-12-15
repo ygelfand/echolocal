@@ -16,6 +16,7 @@ var (
 	FeedbackSection   = sections.Feedback
 	APISection        = sections.API
 	AppsSection       = sections.Apps
+	DashboardsSection = sections.Dashboards
 	NetworkSection    = sections.Network
 	CallSection       = sections.Call
 	CastSection       = sections.Cast

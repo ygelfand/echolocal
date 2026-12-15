@@ -7,8 +7,9 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/widgets"
 
 	"github.com/ygelfand/echolocal/internal/feature/apps"
+	"github.com/ygelfand/echolocal/internal/feature/dashboards"
 )
 
 func extendApps(look *widgets.UI, o *screens.Options, _ func() *screens.App) {
-	o.Views = append(o.Views, apps.Get().Screens(look))
+	o.Views = append(o.Views, dashboards.Get().Screens(look), apps.Get().Screens(look))
 }
