@@ -3,6 +3,7 @@
 package settings
 
 import (
+	"github.com/ygelfand/libcountertop/pkg/display/iptvapp"
 	"github.com/ygelfand/libcountertop/pkg/display/jellyfinapp"
 	"github.com/ygelfand/libcountertop/pkg/display/plexapp"
 	sharedrecipes "github.com/ygelfand/libcountertop/pkg/display/recipes"
@@ -16,6 +17,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/airplay"
 	"github.com/ygelfand/echolocal/internal/feature/bluetooth"
 	"github.com/ygelfand/echolocal/internal/feature/chromecast"
+	"github.com/ygelfand/echolocal/internal/feature/iptv"
 	"github.com/ygelfand/echolocal/internal/feature/jellyfin"
 	"github.com/ygelfand/echolocal/internal/feature/plex"
 	"github.com/ygelfand/echolocal/internal/feature/recipes"
@@ -76,6 +78,10 @@ func featuresPage() *sharedshell.Page {
 				Page: func() sharedshell.View {
 					return jellyfinapp.SettingsPage(jellyfin.Get(), shell.Get())
 				},
+			},
+			{
+				Key:  "features.iptv",
+				Page: func() sharedshell.View { return iptvapp.SettingsPage(iptv.Get()) },
 			},
 		}
 	}, shell.Get().Push)
