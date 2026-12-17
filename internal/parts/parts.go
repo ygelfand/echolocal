@@ -5,8 +5,10 @@ import (
 	_ "embed"
 	"log/slog"
 	"os"
+	"slices"
 
 	"github.com/ygelfand/echolocal/internal/android/prop"
+	"github.com/ygelfand/echolocal/internal/board"
 	"github.com/ygelfand/echolocal/internal/layout"
 	"github.com/ygelfand/echolocal/internal/update"
 )
@@ -35,7 +37,18 @@ var (
 	label    = setLabel
 )
 
-func Ensure() (rebootPending bool) { return ensure(registered) }
+func Ensure() (rebootPending bool) {
+	return ensure(runtimeParts(registered, board.Detect().Codename))
+}
+
+func runtimeParts(ps []Part, codename string) []Part {
+	if codename != "athena" || os.Getenv("ECHOLOCAL_MIC_BACKEND") != "hassmic" {
+		return ps
+	}
+	// The hybrid boot file starts Android's audio framework and the hassmic
+	// service. The stock boot file stops that framework.
+	return slices.DeleteFunc(slices.Clone(ps), func(p Part) bool { return p.Path == layout.InitRC })
+}
 
 func ensure(ps []Part) (rebootPending bool) {
 	var stale []Part
