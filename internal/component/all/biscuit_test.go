@@ -73,6 +73,8 @@ var registered = []string{
 	"firmware",
 	"follow_up_1",
 	"follow_up_2",
+	"follow_up_chime_1",
+	"follow_up_chime_2",
 	"free_space",
 	"frontend_password",
 	"hardware_board",
