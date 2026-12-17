@@ -24,6 +24,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/config"
 	"github.com/ygelfand/echolocal/internal/feature/dhcp"
 	"github.com/ygelfand/echolocal/internal/feature/message"
+	"github.com/ygelfand/echolocal/internal/feature/timesync"
 	"github.com/ygelfand/echolocal/internal/hardware/display"
 	"github.com/ygelfand/echolocal/internal/layout"
 	"github.com/ygelfand/echolocal/internal/ui"
@@ -74,7 +75,8 @@ var host = sync.OnceValue(func() *engine.Host {
 			t := pictures()()
 			return t.Width, t.Height
 		},
-		Tuning: Tuning(),
+		WatchZone: timesync.Get().WatchZone,
+		Tuning:    Tuning(),
 	})
 })
 

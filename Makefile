@@ -255,7 +255,7 @@ install-echod: $(UPX) ## Install echod into /system/app/echod, built for whateve
 	@$(MAKE) --no-print-directory device
 	@eval "$$($(BOARD_SH))"; \
 		board=$$(echo "$(BOARD_BUILDS)" | tr ' ' '\n' | grep -x "$$codename" || true); \
-		$(MAKE) --no-print-directory build-echod $${board:+BOARD=$$board} PACK="$(PACK)"; \
+		$(MAKE) --no-print-directory build-echod $${board:+BOARD=$$board} PACK="$(PACK)" || exit 1; \
 		bin=$(BUILD_DIR)/echod$${board:+-$$board}-$(DOT_ARCH); \
 		$(ADB) shell "setprop ctl.stop $$service; sleep 1"; \
 		$(ADB) remount >/dev/null; \
