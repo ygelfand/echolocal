@@ -312,8 +312,8 @@ github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e h1:JVG44RsyaB9T2KIHavM
 github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e/go.mod h1:RbqR21r5mrJuqunuUZ/Dhy/avygyECGrLceyNeo4LiM=
 github.com/ygelfand/go-esphome-device v0.0.24 h1:fx8Ib4LcGt2T1IrA2Ove4Ixr9SYHSiPXea07RKf/RLQ=
 github.com/ygelfand/go-esphome-device v0.0.24/go.mod h1:wCDvFZ4VYe1sq+pOQz7NhbELA1HwvcNrCxdle+hjZcs=
-github.com/ygelfand/libcountertop v0.1.1-0.20261217014014-5ffbf136f4ca h1:CYrQg6RzgU+gwcOjIwHC0nJi9wC3yeeCIT4AdI22oZw=
-github.com/ygelfand/libcountertop v0.1.1-0.20261217014014-5ffbf136f4ca/go.mod h1:sbHYnVisVD21KMQEDo0uxvm/T/2L3ULJeQiPiiuIQ4M=
+github.com/ygelfand/libcountertop v0.1.1-0.20261217222059-66b64648d079 h1:tq+V8R9SXNrXO/PaAiI8mEXiIuYme9ux5uzXoUmhg2k=
+github.com/ygelfand/libcountertop v0.1.1-0.20261217222059-66b64648d079/go.mod h1:sbHYnVisVD21KMQEDo0uxvm/T/2L3ULJeQiPiiuIQ4M=
 github.com/ygelfand/plexgo v0.31.8 h1:I0yFIyQoTKgXYqMN2QcEDie2lNgbLQKJaJUCYiYSKy8=
 github.com/ygelfand/plexgo v0.31.8/go.mod h1:2ktmVeO5LOHt63ym3KlyMOTr+J0bWCj07Y5jKcyvY+Q=
 github.com/ygelfand/reolinkproxy v0.0.0-20261026000641-3a2fddcfed4f h1:am3mVXsua7qzoNwvd1UYBZf7EIx8ZkhPeCLw1DqlAiY=
