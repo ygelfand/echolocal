@@ -14,7 +14,7 @@ func NewPage(c sharedpage.Controls) *sharedpage.Page {
 		c,
 		sharedpage.Dependencies{
 			Shell: shell.Get(),
-			Left:  func() { media.Card().Left() },
+			Left:  func(c sharedpage.Controls) { media.Card().Left(c) },
 		},
 	)
 }
