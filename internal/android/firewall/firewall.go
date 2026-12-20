@@ -4,13 +4,20 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os/exec"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/ygelfand/echolocal/internal/android/prop"
+	"github.com/ygelfand/echolocal/internal/component"
 )
 
 const iptables = "/system/bin/iptables"
+
+// Amazon's firewall.sh calls iptables 1.4.20 without -w, which fails while another process holds the lock.
+const vendorFirewall = "init.svc.def_firewall"
 
 const (
 	API         = "ECHOLOCAL_API"
@@ -27,7 +34,42 @@ var All = []string{API, ADB, Sendspin, Web, Cast, AirPlay, Arbitration, Dial}
 
 const iface = "wlan0"
 
-var ready sync.Mutex
+var (
+	ready   sync.Mutex
+	settled sync.Once
+)
+
+func settle() {
+	settled.Do(func() {
+		if !component.Board().SignalsBoot {
+			return
+		}
+		if _, err := prop.Get(vendorFirewall); err != nil {
+			return
+		}
+		if !prop.Wait(context.Background(), "the boot to finish", prop.BootCompleted) {
+			return
+		}
+		began := time.Now()
+		var missing bool
+		prop.Wait(context.Background(), vendorFirewall+" to stop", func() bool {
+			state, err := prop.Get(vendorFirewall)
+			switch {
+			case err != nil:
+				return false
+			case state == "stopped":
+				return true
+			case state == "" && time.Since(began) >= prop.Poll:
+				missing = true
+				return true
+			}
+			return false
+		})
+		if missing {
+			slog.Warn("the vendor firewall never started", "property", vendorFirewall)
+		}
+	})
+}
 
 func acceptRule(chain, proto string, port int) []string {
 	return []string{chain, "-i", iface, "-p", proto, "--dport", fmt.Sprint(port), "-j", "ACCEPT"}
@@ -44,6 +86,7 @@ func Open(chain string, ports ...int) error {
 func Allow(chain string, tcp, udp []int) error {
 	ready.Lock()
 	defer ready.Unlock()
+	settle()
 	return open(chain, tcp, udp)
 }
 
@@ -68,6 +111,7 @@ func open(chain string, tcp, udp []int) error {
 func Close(chain string) error {
 	ready.Lock()
 	defer ready.Unlock()
+	settle()
 
 	if err := iptablesRun("-F", chain); err != nil && !errors.Is(err, errNoChain) {
 		return err
@@ -76,6 +120,9 @@ func Close(chain string) error {
 }
 
 func Opened(chain string, port int) (bool, error) {
+	ready.Lock()
+	defer ready.Unlock()
+	settle()
 	return has(acceptRule(chain, "tcp", port))
 }
 
@@ -83,6 +130,7 @@ func Opened(chain string, port int) (bool, error) {
 func Ensure() error {
 	ready.Lock()
 	defer ready.Unlock()
+	settle()
 
 	for _, chain := range All {
 		if err := ensure(chain); err != nil {

@@ -1,10 +1,12 @@
 package prop
 
 import (
+	"context"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"os/exec"
 	"strings"
@@ -74,3 +76,34 @@ func Stop(service string) error { return Set("ctl.stop", service) }
 func Start(service string) error { return Set("ctl.start", service) }
 
 func Restart(service string) error { return Set("ctl.restart", service) }
+
+const (
+	bootProp = "sys.boot_completed"
+	Poll     = 5 * time.Second
+	Limit    = 3 * time.Minute
+)
+
+func BootCompleted() bool {
+	v, err := Get(bootProp)
+	return err == nil && v == "1"
+}
+
+func Wait(ctx context.Context, what string, ready func() bool) bool {
+	tick := time.NewTicker(Poll)
+	defer tick.Stop()
+	giveUp := time.After(Limit)
+
+	for {
+		if ready() {
+			return true
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-giveUp:
+			slog.Warn("gave up waiting for "+what, "after", Limit)
+			return false
+		case <-tick.C:
+		}
+	}
+}

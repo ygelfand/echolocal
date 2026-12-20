@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"os"
 	"strings"
-	"time"
 
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 
@@ -120,10 +119,6 @@ var Late = []Action{
 }
 
 const (
-	bootProp = "sys.boot_completed"
-	bootWait = 3 * time.Minute
-	bootPoll = 5 * time.Second
-
 	// wifisvc powers the radio and starts the supplicant; started again, it resets wifi.
 	wifiService = "wifisvc"
 	wifiDriver  = "wlan.driver.status"
@@ -155,7 +150,7 @@ func (Setup) Run(ctx context.Context) error {
 }
 
 func ApplyLate(ctx context.Context) {
-	if component.Board().SignalsBoot && !waitFor(ctx, "the boot to finish", bootCompleted) {
+	if component.Board().SignalsBoot && !prop.Wait(ctx, "the boot to finish", prop.BootCompleted) {
 		return
 	}
 	apply("late setup", Late)
@@ -166,7 +161,7 @@ func releaseWifi(ctx context.Context) {
 	if state, err := prop.Get("init.svc." + wifiService); err != nil || state != "running" {
 		return
 	}
-	if !waitFor(ctx, "wifi before stopping "+wifiService, wifiUp) {
+	if !prop.Wait(ctx, "wifi before stopping "+wifiService, wifiUp) {
 		return
 	}
 	if err := prop.Stop(wifiService); err != nil {
@@ -187,11 +182,6 @@ func apply(what string, actions []Action) {
 	slog.Info(what+" applied", "actions", len(actions), "failed", failed)
 }
 
-func bootCompleted() bool {
-	v, err := prop.Get(bootProp)
-	return err == nil && v == "1"
-}
-
 func wifiUp() bool {
 	driver, err := prop.Get(wifiDriver)
 	if err != nil || driver != "ok" {
@@ -199,24 +189,4 @@ func wifiUp() bool {
 	}
 	link, err := os.ReadFile(wifiLink)
 	return err == nil && strings.TrimSpace(string(link)) == "up"
-}
-
-func waitFor(ctx context.Context, what string, ready func() bool) bool {
-	tick := time.NewTicker(bootPoll)
-	defer tick.Stop()
-	giveUp := time.After(bootWait)
-
-	for {
-		if ready() {
-			return true
-		}
-		select {
-		case <-ctx.Done():
-			return false
-		case <-giveUp:
-			slog.Warn("gave up waiting for "+what, "after", bootWait)
-			return false
-		case <-tick.C:
-		}
-	}
 }
