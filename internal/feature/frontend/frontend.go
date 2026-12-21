@@ -72,6 +72,7 @@ var get = sync.OnceValue(func() *webapi.API {
 		},
 		Tones:     alerts.Get(),
 		AppGroups: appGroups(),
+		IPTV:      iptvPage(),
 	})
 	component.Settings.Add(a.Controls())
 	return a

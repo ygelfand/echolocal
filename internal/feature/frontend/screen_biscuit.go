@@ -16,3 +16,5 @@ func addDesktop(map[string]http.Handler, *textentry.Controller) {}
 
 // appGroups is none: an Echo Dot has no Apps screen.
 func appGroups() webapi.AppGroups { return nil }
+
+func iptvPage() http.Handler { return nil }
