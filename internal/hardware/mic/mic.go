@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -52,6 +53,7 @@ type Source struct {
 	startup atomic.Pointer[sharedcomponent.Progress]
 	devMu   sync.Mutex
 	pcm     stream
+	hassmic *hassmicCapture
 
 	mu        sync.Mutex
 	listeners map[int]*listener
@@ -161,7 +163,7 @@ func Get() *Source {
 
 func (s *Source) Name() string { return "capture" }
 
-func (s *Source) Start(context.Context) (err error) {
+func (s *Source) Start(ctx context.Context) (err error) {
 	defer func() {
 		state := sharedcomponent.Progress{Done: err == nil}
 		if err != nil {
@@ -170,6 +172,10 @@ func (s *Source) Start(context.Context) (err error) {
 		}
 		s.startup.Store(&state)
 	}()
+	if hassmicEnabled() {
+		return s.openHassmic(ctx)
+	}
+
 	err = s.open()
 	if err == nil || !errors.Is(err, alsa.ErrBusy) {
 		return err
@@ -227,12 +233,6 @@ func (s *Source) open() error {
 	routeInputs()
 	applyGain(config.Get().Microphone.Gain)
 	return nil
-}
-
-func (s *Source) device() stream {
-	s.devMu.Lock()
-	defer s.devMu.Unlock()
-	return s.pcm
 }
 
 type listener struct {
@@ -319,7 +319,12 @@ func decode(raw []byte, first, n int) [][]int16 {
 
 // A stream left unread overruns: the hardware ring is 160 ms deep.
 func (s *Source) Run(ctx context.Context) error {
-	pcm := s.device()
+	s.devMu.Lock()
+	pcm, remote := s.pcm, s.hassmic
+	s.devMu.Unlock()
+	if remote != nil {
+		return s.runHassmic(ctx, remote)
+	}
 	if pcm == nil {
 		return errors.New("mic: the capture device is not held")
 	}
@@ -501,6 +506,9 @@ func (s *Source) offer(l *listener, frame []int16) {
 func (s *Source) Dropped() uint64 { return s.dropped.Load() }
 
 func SetGain(db int) error {
+	if hassmicEnabled() {
+		return errors.New("mic: converter gain is controlled by the active hassmic backend")
+	}
 	if err := config.Set().Microphone().Gain(db); err != nil {
 		return err
 	}
@@ -510,10 +518,17 @@ func SetGain(db int) error {
 
 func (s *Source) Close() error {
 	s.devMu.Lock()
-	pcm := s.pcm
+	pcm, remote := s.pcm, s.hassmic
 	s.pcm = nil
+	s.hassmic = nil
 	s.devMu.Unlock()
 
+	if remote != nil {
+		if err := remote.conn.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
+			return err
+		}
+		return nil
+	}
 	if pcm == nil {
 		return nil
 	}

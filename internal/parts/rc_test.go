@@ -45,3 +45,22 @@ func TestNoTriggerFiresBeforeSystemIsRead(t *testing.T) {
 		}
 	}
 }
+
+func TestHassmicPreservesItsInitFile(t *testing.T) {
+	t.Setenv("ECHOLOCAL_MIC_BACKEND", "hassmic")
+	surface := Part{Path: layout.Surface}
+	ps := []Part{InitRC, surface}
+	installed := runtimeParts(ps, "athena")
+	if len(installed) != 1 || installed[0].Path != surface.Path || ps[0].Path != layout.InitRC {
+		t.Fatalf("unexpected runtime parts: %v", installed)
+	}
+
+	if len(runtimeParts(ps, "crown")) != len(ps) {
+		t.Fatal("the other boards must keep the stock boot parts")
+	}
+
+	t.Setenv("ECHOLOCAL_MIC_BACKEND", "")
+	if len(runtimeParts(ps, "athena")) != len(ps) {
+		t.Fatal("stock boot parts are missing")
+	}
+}

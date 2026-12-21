@@ -4,7 +4,7 @@ import "github.com/ygelfand/libcountertop/pkg/runtime/component"
 
 func (s *Source) Startup() component.Progress {
 	s.devMu.Lock()
-	open := s.pcm != nil
+	open := s.pcm != nil || s.hassmic != nil
 	s.devMu.Unlock()
 	if open {
 		return component.Progress{Done: true}

@@ -1,6 +1,7 @@
 package mute
 
 import (
+	"context"
 	"log/slog"
 	"sync"
 	"time"
@@ -40,11 +41,12 @@ var mutedColor = led.Color{R: 0xC0, G: 0x00, B: 0x00}
 type Mute struct {
 	Changed hook.Hook[bool]
 
-	sw         *esphome.Switch
-	brightness *esphome.Select
-	sound      *setting.Controls[config.Microphone]
-	line       privacy.Mute
-	led        privacy.LED
+	sw             *esphome.Switch
+	brightness     *esphome.Select
+	sound          *setting.Controls[config.Microphone]
+	line           privacy.Mute
+	led            privacy.LED
+	followHardware bool
 
 	ring  *esphome.Select
 	claim indicate.Claim
@@ -62,6 +64,7 @@ func Get() *Mute {
 
 func build() *Mute {
 	m := &Mute{
+		followHardware: privacy.AthenaHassmic(),
 		sw: &esphome.Switch{
 			Base: esphome.Base{
 				ObjectID: "mic_mute",
@@ -162,8 +165,10 @@ func (m *Mute) Restore(c config.Config) {
 	component.RestoreEffect(m.ring, c.Ring.Muted, nil, config.Set().Ring().Muted)
 
 	want := c.Microphone.Muted
-	if err := m.line.Set(want); err != nil {
-		slog.Error("setting mute failed", "muted", want, "err", err)
+	if !m.followHardware {
+		if err := m.line.Set(want); err != nil {
+			slog.Error("setting mute failed", "muted", want, "err", err)
+		}
 	}
 	m.settled(false)
 	slog.Info("restored", "what", "microphone mute", "muted", m.sw.Get(), "asked", want)
@@ -172,16 +177,39 @@ func (m *Mute) Restore(c config.Config) {
 	slog.Info("restored", "what", m.brightness.ObjectID, "using", label(c.Microphone.LEDBright))
 }
 
+func (m *Mute) Run(ctx context.Context) error {
+	if !m.followHardware || m.line == nil {
+		return nil
+	}
+
+	ticker := time.NewTicker(200 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-ticker.C:
+			if muted, err := m.line.Get(); err == nil && muted != m.sw.Get() {
+				m.publish(muted, true)
+			}
+		}
+	}
+}
+
 func (m *Mute) Set(muted bool) {
 	if m.line == nil {
 		return
 	}
 	if err := m.line.Set(muted); err != nil {
 		slog.Error("setting mute failed", "muted", muted, "err", err)
-		m.settled(false)
+		if !m.followHardware {
+			m.settled(false)
+		}
 		return
 	}
-	m.settled(true)
+	if !m.followHardware {
+		m.settled(true)
+	}
 }
 
 func (m *Mute) Toggle() {
@@ -203,7 +231,9 @@ func (m *Mute) pressed(e buttons.Event) {
 	}
 	switch e.Kind {
 	case buttons.Tap:
-		m.Toggle()
+		if !m.followHardware {
+			m.Toggle()
+		}
 	case buttons.Hold:
 		feedback.Get().Hold()
 	}
@@ -219,7 +249,10 @@ func (m *Mute) settled(asked bool) {
 		slog.Error("reading mute state failed", "err", err)
 		return
 	}
+	m.publish(muted, asked)
+}
 
+func (m *Mute) publish(muted, asked bool) {
 	m.sw.Set(muted)
 	m.show(component.ChosenEffect(m.ring))
 	m.Changed.Emit(muted)

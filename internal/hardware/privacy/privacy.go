@@ -24,8 +24,17 @@ type LED interface {
 	Bright() (bool, error)
 }
 
+func AthenaHassmic() bool {
+	return component.Board().Codename == "athena" && os.Getenv("ECHOLOCAL_MIC_BACKEND") == "hassmic"
+}
+
 func Microphone() (Mute, error) {
 	if dir := component.Board().MuteDir; dir != "" {
+		if AthenaHassmic() {
+			// hassmic grabs the privacy input device, so EchoLocal's cached
+			// switch events can go stale. Read the hardware latch directly.
+			return gating{dir: dir}, nil
+		}
 		return gating{dir: dir, sw: buttons.Get().MuteSwitch}, nil
 	}
 	if present(state) {
