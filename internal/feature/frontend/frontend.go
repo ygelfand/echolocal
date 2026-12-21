@@ -30,6 +30,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/voicematch"
 	"github.com/ygelfand/echolocal/internal/feature/web"
 	"github.com/ygelfand/echolocal/internal/layout"
+	"github.com/ygelfand/echolocal/internal/logging"
 )
 
 type componentFrontend struct{ *webapi.API }
@@ -73,6 +74,7 @@ var get = sync.OnceValue(func() *webapi.API {
 		Tones:     alerts.Get(),
 		AppGroups: appGroups(),
 		IPTV:      iptvPage(),
+		Logging:   logging.Levels,
 	})
 	component.Settings.Add(a.Controls())
 	return a
