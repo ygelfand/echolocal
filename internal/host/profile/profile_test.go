@@ -94,6 +94,10 @@ func TestDonutKeepsItsBootImage(t *testing.T) {
 		t.Fatal(err)
 	}
 	if p.Boot.SHA256 != "" || !p.System.Running {
-		t.Errorf("donut writes boot image %q, patched while running: %t", p.Boot.SHA256, p.System.Running)
+		t.Errorf(
+			"donut writes boot image %q, patched while running: %t",
+			p.Boot.SHA256,
+			p.System.Running,
+		)
 	}
 }

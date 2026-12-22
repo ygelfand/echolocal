@@ -10,7 +10,11 @@ import (
 )
 
 // echo-dot-assist starts its own daemon and holds the same devices.
-var otherFirmware = []string{"/system/hassmic", "/system/etc/init/hassmic.rc", "/sepolicy.pre-hassmic"}
+var otherFirmware = []string{
+	"/system/hassmic",
+	"/system/etc/init/hassmic.rc",
+	"/sepolicy.pre-hassmic",
+}
 
 // checkRunning proves everything the patch relies on before the first file is written.
 func checkRunning(r *run) (string, bool, error) {
@@ -43,7 +47,10 @@ func checkRunning(r *run) (string, bool, error) {
 		return "", false, err
 	}
 	if verity != "disabled" {
-		return "", false, fmt.Errorf("ro.boot.veritymode is %q, want disabled: refusing to write", verity)
+		return "", false, fmt.Errorf(
+			"ro.boot.veritymode is %q, want disabled: refusing to write",
+			verity,
+		)
 	}
 
 	if err := r.d.Remount(); err != nil {
@@ -118,7 +125,9 @@ func keepOriginals(r *run) (string, bool, error) {
 	}
 
 	script := restoreScript(r.board().Service, r.firewallHook())
-	if _, err := r.d.Shell(copyScript(r.system().Policy, r.board().Service, r.board().BootHooks)); err != nil {
+	if _, err := r.d.Shell(
+		copyScript(r.system().Policy, r.board().Service, r.board().BootHooks),
+	); err != nil {
 		return "", false, fmt.Errorf("copying the original files: %w", err)
 	}
 	// Written last, so it marks a complete copy.

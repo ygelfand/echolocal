@@ -207,7 +207,10 @@ func TestEveryComponentStillRegisters(t *testing.T) {
 
 	registered := slices.Clone(registered)
 	if _, _, ok := speaker.GainRange(); !ok {
-		registered = slices.DeleteFunc(registered, func(id string) bool { return id == "speaker_gain" })
+		registered = slices.DeleteFunc(
+			registered,
+			func(id string) bool { return id == "speaker_gain" },
+		)
 	}
 
 	if !slices.Equal(got, registered) {

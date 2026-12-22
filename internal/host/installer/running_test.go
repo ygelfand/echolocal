@@ -69,7 +69,11 @@ func TestRestorePutsTheOriginalsBack(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	files := map[string]string{"/sepolicy": "stock policy", "/init.rc": "stock rc", service: "stock service"}
+	files := map[string]string{
+		"/sepolicy": "stock policy",
+		"/init.rc":  "stock rc",
+		service:     "stock service",
+	}
 	for path, body := range files {
 		write(filepath.Join(kept, "files", path), body)
 		if path != service {
@@ -110,7 +114,11 @@ func TestRestorePutsTheOriginalsBack(t *testing.T) {
 		}
 	}
 	got, err := os.ReadFile(relabelled)
-	if want := board.Donut.StockLabel + " " + filepath.Join(root, service) + "\n"; err != nil || string(got) != want {
+	if want := board.Donut.StockLabel + " " + filepath.Join(
+		root,
+		service,
+	) + "\n"; err != nil ||
+		string(got) != want {
 		t.Errorf("relabelled %q, %v; want only %q", got, err, want)
 	}
 	for _, path := range []string{"/system/app/echod", board.Donut.FirewallHook} {

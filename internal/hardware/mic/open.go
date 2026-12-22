@@ -4,6 +4,11 @@ package mic
 
 import "github.com/ygelfand/libcountertop/pkg/audio/alsa"
 
+const (
+	period  = FrameSamples
+	periods = 8
+)
+
 func openCapture() (stream, error) {
 	return alsa.Open(Card, CaptureDevice, alsa.Config{
 		Channels:   Channels,

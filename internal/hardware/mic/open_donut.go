@@ -77,7 +77,8 @@ func referenceDevice() (int, error) {
 func captureNamed(list, name string) (int, error) {
 	for line := range strings.Lines(list) {
 		id, rest, ok := strings.Cut(line, ": ")
-		if !ok || !strings.HasPrefix(strings.TrimSpace(rest), name) || !strings.Contains(rest, "capture") {
+		if !ok || !strings.HasPrefix(strings.TrimSpace(rest), name) ||
+			!strings.Contains(rest, "capture") {
 			continue
 		}
 		card, device, ok := strings.Cut(id, "-")
