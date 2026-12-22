@@ -2,6 +2,7 @@ package diag
 
 import (
 	"log/slog"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -172,7 +173,7 @@ func (d *Diag) hardware() {
 		Decimals:   1,
 	}
 
-	d.luxPath = metrics.Reader{}.LuxPath()
+	d.luxPath = luxPath(component.Board().LuxInput)
 	switch {
 	case d.luxPath != "":
 		slog.Info("light sensor", "at", d.luxPath)
@@ -190,6 +191,19 @@ func (d *Diag) hardware() {
 		DeviceClass: "illuminance",
 		StateClass:  esphome.StateClassMeasurement,
 	}
+}
+
+func luxPath(input string) string {
+	if at := (metrics.Reader{}).LuxPath(); at != "" {
+		return at
+	}
+	found, _ := filepath.Glob(input)
+	for _, at := range found {
+		if (metrics.Reader{}).Lux(at).Known {
+			return at
+		}
+	}
+	return ""
 }
 
 func (d *Diag) sample() {

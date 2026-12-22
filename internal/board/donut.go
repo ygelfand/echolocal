@@ -17,6 +17,7 @@ var Donut = Board{
 	Caps:         Ring | HeadphoneJack,
 	NativeAPI:    25,
 	RadioZone:    "wifi_temp",
+	LuxInput:     "/sys/bus/iio/devices/iio:device*/in_illuminance0_input",
 
 	// biscuit's file names, with 2048-tap filters.
 	Tuning: asp.Files{

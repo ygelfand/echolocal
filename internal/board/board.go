@@ -93,6 +93,9 @@ type Board struct {
 
 	RadioZone string
 
+	// LuxInput is a pattern for a light sensor whose driver names its reading as metrics.LuxPath does not expect.
+	LuxInput string
+
 	SecureDecoders map[string]string
 
 	MaxFPS int
