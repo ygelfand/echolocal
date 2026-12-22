@@ -23,6 +23,9 @@ type Layout struct {
 	// Running patches the system from the running OS rather than from recovery. The board needs root adb and
 	// verity off beforehand.
 	Running bool
+
+	// Enforcing keeps SELinux on, for a board whose own policy already leaves the su domain unconfined.
+	Enforcing bool
 }
 
 func (l Layout) Empty() bool {
@@ -74,8 +77,9 @@ var Radar = Layout{
 // Donut's unlock leaves root adb and verity off, and its USB port is inside the case. Its own build number is
 // higher than OTAValue, so it stays, and the disabled updaters are what keep an OTA away.
 var Donut = Layout{
-	Policy:  "sepolicy",
-	Running: true,
+	Policy:    "sepolicy",
+	Running:   true,
+	Enforcing: true,
 }
 
 // Checkers and Cronos keep their root filesystem in the boot ramdisk.

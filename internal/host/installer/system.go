@@ -3,6 +3,7 @@ package installer
 import (
 	"bytes"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
@@ -99,7 +100,53 @@ const (
 	initDomain = "init"
 )
 
-func (r *run) permissiveAtBoot(at string) (string, error) {
+const enforceOffBlock = "\non early-init\n    " + enforceOff + "\n"
+
+// dropEnforceOff takes out what enforceOff appended.
+func dropEnforceOff(rc string) (string, []string) {
+	out := strings.ReplaceAll(rc, enforceOffBlock, "")
+	if out == rc {
+		return rc, nil
+	}
+	return out, []string{enforceOff}
+}
+
+// startAsSu is what an enforcing policy needs before init may start echod's service in the su domain.
+var startAsSu = sepolicy.Rule{
+	Source: initDomain, Target: "su", Class: "process",
+	Perms: []string{"transition", "siginh", "rlimitinh", "noatsecure"},
+}
+
+// patchPolicy makes the policy the board's next boot loads.
+func patchPolicy(policy []byte, enforcing bool) ([]byte, error) {
+	if !enforcing {
+		patched, err := sepolicy.Permissive(policy, initDomain)
+		if err != nil {
+			return nil, fmt.Errorf("marking %s permissive: %w", initDomain, err)
+		}
+		return patched, nil
+	}
+
+	open, err := sepolicy.IsPermissive(policy, "su")
+	if err != nil {
+		return nil, err
+	}
+	if !open {
+		return nil, errors.New("the policy confines su, so echod could not work with selinux on")
+	}
+	// An earlier install left init permissive.
+	confined, err := sepolicy.Enforced(policy, initDomain)
+	if err != nil {
+		return nil, fmt.Errorf("confining %s: %w", initDomain, err)
+	}
+	patched, err := sepolicy.Allow(confined, startAsSu)
+	if err != nil {
+		return nil, fmt.Errorf("letting init start echod: %w", err)
+	}
+	return patched, nil
+}
+
+func (r *run) policyAtBoot(at string) (string, error) {
 	path := at + "/" + r.system().Policy
 
 	policy, err := r.d.ReadFile(path)
@@ -107,14 +154,21 @@ func (r *run) permissiveAtBoot(at string) (string, error) {
 		return "", err
 	}
 
-	patched, err := sepolicy.Permissive(policy, initDomain)
+	patched, err := patchPolicy(policy, r.system().Enforcing)
 	if err != nil {
-		return "", fmt.Errorf("marking %s permissive: %w", initDomain, err)
+		return "", err
 	}
 	if !bytes.Equal(policy, patched) {
 		if err := r.writeInPlace(path, patched); err != nil {
 			return "", err
 		}
+	}
+
+	if r.system().Enforcing {
+		if _, err := r.patchInitRC(at, dropEnforceOff); err != nil {
+			return "", err
+		}
+		return "sepolicy", nil
 	}
 
 	rc, err := r.enforceOff(at)
@@ -146,7 +200,7 @@ func (r *run) enforceOff(at string) (string, error) {
 		return "", err
 	}
 
-	body := strings.TrimRight(string(rc), "\n") + "\n\non early-init\n    " + enforceOff + "\n"
+	body := strings.TrimRight(string(rc), "\n") + "\n" + enforceOffBlock
 	if err := r.writeInPlace(path, []byte(body)); err != nil {
 		return "", err
 	}
@@ -303,11 +357,11 @@ func patchSystem(r *run) (string, bool, error) {
 	}
 	written = append(written, name)
 
-	permissive, err := r.permissiveAtBoot(at)
+	policy, err := r.policyAtBoot(at)
 	if err != nil {
 		return "", false, err
 	}
-	written = append(written, permissive)
+	written = append(written, policy)
 
 	adbd, err := r.patchAdbd(at)
 	if err != nil {

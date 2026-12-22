@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ygelfand/echolocal/internal/host/sepolicy"
 	"github.com/ygelfand/echolocal/internal/layout"
 )
 
@@ -56,26 +55,65 @@ func checkRunning(r *run) (string, bool, error) {
 	if err := r.d.Remount(); err != nil {
 		return "", false, err
 	}
-	const probe = "/system/.echolocal"
-	if _, err := r.d.Shell("touch " + probe + " && rm " + probe); err != nil {
+	if err := r.tryWriting(); err != nil {
 		return "", false, fmt.Errorf("the system partition is still read-only: %w", err)
 	}
 
-	// Lasts until the reboot; the patch does the same from init.
-	if _, err := r.d.Shell("setenforce 0"); err != nil {
-		return "", false, fmt.Errorf("the kernel keeps selinux enforcing: %w", err)
+	if r.system().Enforcing {
+		err = r.tryEnforcing()
+	} else {
+		err = r.tryPermissive()
 	}
-	mode, err := r.d.Shell("getenforce")
 	if err != nil {
 		return "", false, err
 	}
-	if mode = strings.TrimSpace(mode); !strings.EqualFold(mode, "permissive") {
-		return "", false, fmt.Errorf("selinux is %s after setenforce 0", mode)
+	return fmt.Sprintf(
+		"verity off, writable, %s, policy accepted",
+		wantMode(r.system()),
+	), false, nil
+}
+
+// tryPermissive lasts until the reboot; the patch does the same from init.
+func (r *run) tryPermissive() error {
+	if err := r.setMode("0", "permissive"); err != nil {
+		return err
 	}
+	return r.tryPolicy()
+}
+
+// tryEnforcing has the running system enforce the patched policy, and undoes the enforcing if that costs adb its root.
+func (r *run) tryEnforcing() error {
 	if err := r.tryPolicy(); err != nil {
-		return "", false, err
+		return err
 	}
-	return "verity off, writable, permissive, policy accepted", false, nil
+	if err := r.setMode("1", "enforcing"); err != nil {
+		return err
+	}
+	if err := r.tryWriting(); err != nil {
+		back := r.setMode("0", "permissive")
+		return errors.Join(fmt.Errorf("root cannot write with selinux on: %w", err), back)
+	}
+	return nil
+}
+
+func (r *run) tryWriting() error {
+	const probe = "/system/.echolocal"
+	_, err := r.d.Shell("touch " + probe + " && rm " + probe)
+	return err
+}
+
+func (r *run) setMode(value, want string) error {
+	if _, err := r.d.Shell("setenforce " + value); err != nil {
+		return fmt.Errorf("the kernel refuses setenforce %s: %w", value, err)
+	}
+	mode, err := r.d.Shell("getenforce")
+	if err != nil {
+		return err
+	}
+	if mode = strings.TrimSpace(mode); !strings.EqualFold(mode, want) {
+		return fmt.Errorf("selinux is %s after setenforce %s", mode, value)
+	}
+	return nil
 }
 
 // tryPolicy has the running kernel load the patched policy, until the next boot. Written to the partition, one it
@@ -85,9 +123,9 @@ func (r *run) tryPolicy() error {
 	if err != nil {
 		return err
 	}
-	patched, err := sepolicy.Permissive(policy, initDomain)
+	patched, err := patchPolicy(policy, r.system().Enforcing)
 	if err != nil {
-		return fmt.Errorf("marking %s permissive: %w", initDomain, err)
+		return err
 	}
 
 	const staged = "/data/local/tmp/echolocal-sepolicy"

@@ -60,7 +60,7 @@ var steps = []step{
 	{"device name", installName},
 	{"encryption key", installKey},
 	{"default wake words", installModels},
-	{"selinux permissive", checkPermissive},
+	{"selinux mode", checkMode},
 	{"remount /system rw", remountRW},
 	{"stop and disable Amazon services", deAmazon},
 	{"hide Amazon packages", hidePackages},
@@ -154,13 +154,13 @@ func checkDevice(r *run) (string, bool, error) {
 	return fmt.Sprintf("%s, SDK %s, %s", model, sdk, r.d.Serial()), false, nil
 }
 
-func checkPermissive(r *run) (string, bool, error) {
+func checkMode(r *run) (string, bool, error) {
 	mode, err := r.d.Shell("getenforce")
 	if err != nil {
 		return "", false, err
 	}
-	if mode = strings.TrimSpace(mode); !strings.EqualFold(mode, "permissive") {
-		return "", false, fmt.Errorf("selinux is %s, want permissive", mode)
+	if mode = strings.TrimSpace(mode); !strings.EqualFold(mode, wantMode(r.system())) {
+		return "", false, fmt.Errorf("selinux is %s, want %s", mode, wantMode(r.system()))
 	}
 	return mode, false, nil
 }

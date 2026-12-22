@@ -30,7 +30,27 @@ const (
 	maxTypes = 1 << 20
 )
 
+// Permissive lets the named types do anything, with the rest of the policy still enforced.
 func Permissive(policy []byte, names ...string) ([]byte, error) {
+	return setPermissive(policy, true, names)
+}
+
+// Enforced undoes Permissive.
+func Enforced(policy []byte, names ...string) ([]byte, error) {
+	return setPermissive(policy, false, names)
+}
+
+// IsPermissive reports whether the policy lets the type do anything.
+func IsPermissive(policy []byte, name string) (bool, error) {
+	found, err := scan(policy, map[string]bool{name: true})
+	if err != nil {
+		return false, err
+	}
+	value, ok := found.types[name]
+	return ok && found.bits[value], nil
+}
+
+func setPermissive(policy []byte, permissive bool, names []string) ([]byte, error) {
 	want := make(map[string]bool, len(names))
 	for _, name := range names {
 		want[name] = true
@@ -45,7 +65,7 @@ func Permissive(policy []byte, names ...string) ([]byte, error) {
 		if !ok {
 			return nil, fmt.Errorf("the policy declares no type named %q", name)
 		}
-		found.bits[value] = true
+		found.bits[value] = permissive
 	}
 
 	out := slices.Concat(policy[:found.at], ebitmap(found.bits), policy[found.end:])
@@ -55,8 +75,8 @@ func Permissive(policy []byte, names ...string) ([]byte, error) {
 		return nil, fmt.Errorf("the patched policy does not read back: %w", err)
 	}
 	for _, name := range names {
-		if value, ok := again.types[name]; !ok || !again.bits[value] {
-			return nil, fmt.Errorf("%q is not permissive in the patched policy", name)
+		if value, ok := again.types[name]; !ok || again.bits[value] != permissive {
+			return nil, fmt.Errorf("%q has permissive=%t in the patched policy", name, !permissive)
 		}
 	}
 	return out, nil
@@ -66,6 +86,15 @@ type found struct {
 	at, end int
 	bits    map[uint32]bool
 	types   map[string]uint32
+
+	vers, config uint32
+	classes      map[string]class
+	typesEnd     int
+}
+
+type class struct {
+	value uint32
+	perms map[string]uint32
 }
 
 // The type table is the fourth of eight symbol tables in a serial stream.
@@ -80,7 +109,7 @@ func scan(policy []byte, want map[string]bool) (*found, error) {
 	}
 
 	vers := c.u32()
-	c.u32() // config
+	config := c.u32()
 	syms := c.u32()
 	c.u32() // ocons
 	if c.err != nil {
@@ -97,7 +126,13 @@ func scan(policy []byte, want map[string]bool) (*found, error) {
 		c.ebitmap()
 	}
 
-	out := &found{at: c.at, types: map[string]uint32{}}
+	out := &found{
+		at:      c.at,
+		types:   map[string]uint32{},
+		vers:    vers,
+		config:  config,
+		classes: map[string]class{},
+	}
 	out.bits = c.ebitmap()
 	out.end = c.at
 
@@ -105,7 +140,10 @@ func scan(policy []byte, want map[string]bool) (*found, error) {
 	c.each(c.u32(), c.common)
 
 	c.u32() // classes
-	c.each(c.u32(), func() { c.class(vers) })
+	c.each(c.u32(), func() {
+		name, class := c.class(vers)
+		out.classes[string(name)] = class
+	})
 
 	c.u32() // roles
 	c.each(c.u32(), func() { c.role(vers) })
@@ -131,6 +169,7 @@ func scan(policy []byte, want map[string]bool) (*found, error) {
 	if c.err != nil {
 		return nil, c.err
 	}
+	out.typesEnd = c.at
 	return out, nil
 }
 
@@ -211,10 +250,10 @@ func (c *cursor) ebitmap() map[uint32]bool {
 	return bits
 }
 
-func (c *cursor) perm() {
+func (c *cursor) perm() ([]byte, uint32) {
 	n := c.u32()
-	c.u32() // value
-	c.skip(n)
+	value := c.u32()
+	return c.bytes(n), value
 }
 
 func (c *cursor) common() {
@@ -223,19 +262,22 @@ func (c *cursor) common() {
 	c.u32() // nprim
 	nel := c.u32()
 	c.skip(n)
-	c.each(nel, c.perm)
+	c.each(nel, func() { c.perm() })
 }
 
-func (c *cursor) class(vers uint32) {
+func (c *cursor) class(vers uint32) ([]byte, class) {
 	n := c.u32()
 	common := c.u32()
-	c.u32() // value
+	out := class{value: c.u32(), perms: map[string]uint32{}}
 	c.u32() // nprim
 	nel := c.u32()
 	cons := c.u32()
-	c.skip(n)
+	name := c.bytes(n)
 	c.skip(common)
-	c.each(nel, c.perm)
+	c.each(nel, func() {
+		perm, value := c.perm()
+		out.perms[string(perm)] = value
+	})
 
 	c.constraints(vers, cons)
 	if vers >= verValidateTrans {
@@ -247,6 +289,7 @@ func (c *cursor) class(vers uint32) {
 	if vers >= verDefaultType {
 		c.skip(4)
 	}
+	return name, out
 }
 
 func (c *cursor) constraints(vers, n uint32) {

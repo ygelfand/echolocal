@@ -12,7 +12,7 @@ import (
 )
 
 func TestARunningBoardIsNotDoneUntilItsNextBootIsPermissive(t *testing.T) {
-	s := state{rooted: true, permissive: true, unpatched: true}
+	s := state{rooted: true, selinux: true, unpatched: true}
 	if s.ready() {
 		t.Error("ready after setenforce alone, which a reboot undoes")
 	}

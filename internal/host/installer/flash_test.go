@@ -18,7 +18,7 @@ func TestReadyNeedsRootAndPermissiveOutsideRecovery(t *testing.T) {
 		{false, false, false, false},
 		{false, false, true, false},
 	} {
-		s := state{rooted: tc.rooted, permissive: tc.permissive, recovery: tc.recovery}
+		s := state{rooted: tc.rooted, selinux: tc.permissive, recovery: tc.recovery}
 		if got := s.ready(); got != tc.want {
 			t.Errorf("ready(root=%t permissive=%t recovery=%t) = %t, want %t",
 				tc.rooted, tc.permissive, tc.recovery, got, tc.want)
@@ -33,7 +33,7 @@ func TestStateSaysWhatItFound(t *testing.T) {
 }
 
 func TestWritingStepsSkipWhenReady(t *testing.T) {
-	r := &run{state: state{rooted: true, permissive: true}}
+	r := &run{state: state{rooted: true, selinux: true}}
 
 	detail, skip := r.done()
 	if !skip {
@@ -62,7 +62,7 @@ func TestNothingIsWrittenWithoutApproval(t *testing.T) {
 	}
 
 	r.cfg.Approved = false
-	r.state = state{rooted: true, permissive: true}
+	r.state = state{rooted: true, selinux: true}
 	_, skip, err := checkApproval(r)
 	if err != nil || !skip {
 		t.Errorf("ready device: skip=%t err=%v, want skipped with no error", skip, err)

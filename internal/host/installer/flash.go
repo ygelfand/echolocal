@@ -12,6 +12,7 @@ import (
 
 	"github.com/ygelfand/echolocal/internal/host/bootimg"
 	"github.com/ygelfand/echolocal/internal/host/profile"
+	"github.com/ygelfand/echolocal/internal/host/sepolicy"
 	"github.com/ygelfand/echolocal/internal/host/sysimg"
 )
 
@@ -39,24 +40,25 @@ var flashSteps = []step{
 	{"patch the root filesystem", patchSystem},
 	{"clear the saved usb config", clearUSBConfig},
 	{"reboot to android", bootAndroid},
-	{"confirm root and permissive", confirmRoot},
+	{"confirm root and selinux", confirmRoot},
 }
 
 type state struct {
-	device     string
-	build      string
-	rooted     bool
-	recovery   bool
-	permissive bool
-	enforcing  string
+	device   string
+	build    string
+	rooted   bool
+	recovery bool
+	// selinux is whether the mode is the one the board is to run in.
+	selinux   bool
+	enforcing string
 
 	slot string
 
-	// unpatched is a board patched while running whose next boot would still enforce.
+	// unpatched is a board patched while running whose next boot would come up in the other mode, or without echod.
 	unpatched bool
 }
 
-func (s state) ready() bool { return s.rooted && s.permissive && !s.recovery && !s.unpatched }
+func (s state) ready() bool { return s.rooted && s.selinux && !s.recovery && !s.unpatched }
 
 func (s state) String() string {
 	return fmt.Sprintf("root=%t selinux=%s", s.rooted, strings.TrimSpace(s.enforcing))
@@ -100,16 +102,39 @@ func probe(d *adb.Device, system sysimg.Layout) (state, error) {
 	}
 
 	s.enforcing, _ = d.Shell("getenforce")
-	s.permissive = !strings.EqualFold(strings.TrimSpace(s.enforcing), "enforcing")
+	s.selinux = strings.EqualFold(strings.TrimSpace(s.enforcing), "enforcing") == system.Enforcing
 
-	if system.Running {
-		_, code, err := d.ShellCode("grep -q '" + enforceOff + "' /init.rc")
-		if err != nil {
+	if system.Running && !s.recovery {
+		if s.unpatched, err = unpatched(d, system); err != nil {
 			return s, err
 		}
-		s.unpatched = code != 0
 	}
 	return s, nil
+}
+
+func unpatched(d *adb.Device, system sysimg.Layout) (bool, error) {
+	_, code, err := d.ShellCode("grep -q '" + enforceOff + "' /init.rc")
+	if err != nil {
+		return false, err
+	}
+	turnedOff := code == 0
+	if !system.Enforcing || turnedOff {
+		return turnedOff == system.Enforcing, nil
+	}
+
+	policy, err := d.ReadFile("/" + system.Policy)
+	if err != nil {
+		return false, err
+	}
+	starts, err := sepolicy.Allows(policy, startAsSu)
+	return !starts, err
+}
+
+func wantMode(system sysimg.Layout) string {
+	if system.Enforcing {
+		return "enforcing"
+	}
+	return "permissive"
 }
 
 func checkState(r *run) (string, bool, error) {
@@ -169,7 +194,7 @@ func checkApproval(r *run) (string, bool, error) {
 
 func (r *run) done() (string, bool) {
 	if r.state.ready() && !r.cfg.Reflash {
-		return "already root and permissive", true
+		return "already root and " + wantMode(r.system()), true
 	}
 	return "", false
 }
