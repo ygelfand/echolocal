@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/ygelfand/echolocal/internal/host/sepolicy"
 	"github.com/ygelfand/echolocal/internal/layout"
 )
 
@@ -64,7 +65,34 @@ func checkRunning(r *run) (string, bool, error) {
 	if mode = strings.TrimSpace(mode); !strings.EqualFold(mode, "permissive") {
 		return "", false, fmt.Errorf("selinux is %s after setenforce 0", mode)
 	}
-	return "verity off, writable, permissive", false, nil
+	if err := r.tryPolicy(); err != nil {
+		return "", false, err
+	}
+	return "verity off, writable, permissive, policy accepted", false, nil
+}
+
+// tryPolicy has the running kernel load the patched policy, until the next boot. Written to the partition, one it
+// refuses would stop init from starting.
+func (r *run) tryPolicy() error {
+	policy, err := r.d.ReadFile("/" + r.system().Policy)
+	if err != nil {
+		return err
+	}
+	patched, err := sepolicy.Permissive(policy, initDomain)
+	if err != nil {
+		return fmt.Errorf("marking %s permissive: %w", initDomain, err)
+	}
+
+	const staged = "/data/local/tmp/echolocal-sepolicy"
+	if err := r.d.WriteFile(staged, patched, 0o600); err != nil {
+		return err
+	}
+	defer func() { _, _ = r.d.Shell("rm -f " + staged) }()
+
+	if _, err := r.d.Shell("load_policy " + staged); err != nil {
+		return fmt.Errorf("the kernel refuses the patched policy: %w", err)
+	}
+	return nil
 }
 
 const (
