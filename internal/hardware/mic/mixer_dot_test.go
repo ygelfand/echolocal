@@ -1,4 +1,4 @@
-//go:build !board_checkers && !board_cronos && !board_crown && !board_athena
+//go:build !board_checkers && !board_cronos && !board_crown && !board_athena && !board_donut
 
 package mic
 

@@ -3,6 +3,7 @@ package profile
 import (
 	"testing"
 
+	"github.com/ygelfand/echolocal/internal/board"
 	"github.com/ygelfand/echolocal/internal/host/assets"
 	"github.com/ygelfand/echolocal/internal/host/sysimg"
 )
@@ -83,5 +84,12 @@ func TestEveryPatchAProfileWritesIsTheOneItsHashNames(t *testing.T) {
 				t.Errorf("%s: %v", device, err)
 			}
 		}
+	}
+}
+
+// donut has a board and no boot image or system patches: the installer must refuse it.
+func TestDonutIsRefused(t *testing.T) {
+	if _, err := For(board.Donut.Device); err == nil {
+		t.Error("the installer accepts a donut")
 	}
 }

@@ -1,4 +1,4 @@
-//go:build !board_athena
+//go:build !board_athena && !board_donut
 
 package speaker
 
