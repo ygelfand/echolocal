@@ -27,6 +27,9 @@ var Donut = Board{
 
 	MuteDir: "/sys/devices/platform/gpio-privacy",
 
+	// Seen on NS65741: 28-56µs between the two.
+	MuteInstant: true,
+
 	// Seen on NS65741: killed by signal 6 within 0.2 s of every message.
 	DHCPAborts: true,
 

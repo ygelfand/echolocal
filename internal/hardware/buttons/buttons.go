@@ -34,6 +34,8 @@ const (
 // cronos's driver sends KEY_POWER down and up 40µs apart about a second after each cut; real presses measured 90-230ms.
 const instant = time.Millisecond
 
+func spurious(b board.Board, held time.Duration) bool { return held < instant && !b.MuteInstant }
+
 var codes = map[uint16]Name{
 	113: Mute,
 	114: VolumeDown,
@@ -329,7 +331,7 @@ func (c *Controller) key(e input.Event, down map[uint16]*held) {
 			return
 		}
 		delete(down, e.Code)
-		if name == Mute && e.At()-h.at < instant {
+		if name == Mute && spurious(component.Board(), e.At()-h.at) {
 			name = Power
 		}
 		c.released(name, h)

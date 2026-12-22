@@ -116,9 +116,11 @@ func build() *Mute {
 			component.RingGroup,
 			component.Picked{Name: "muted", Select: m.ring},
 		),
-		component.Rows("microphone", component.MuteGroup,
-			component.Picked{Name: "mute_led", Select: m.brightness}),
 	)
+	if component.Board().Has(board.MuteLight) {
+		component.Settings.Add(component.Rows("microphone", component.MuteGroup,
+			component.Picked{Name: "mute_led", Select: m.brightness}))
+	}
 
 	var err error
 	if m.line, err = privacy.Microphone(); err != nil {
@@ -137,7 +139,10 @@ func build() *Mute {
 func (m *Mute) Name() string { return "microphone mute" }
 
 func (m *Mute) Entities() []esphome.Entity {
-	ents := append([]esphome.Entity{m.sw, m.brightness}, m.sound.Entities()...)
+	ents := append([]esphome.Entity{m.sw}, m.sound.Entities()...)
+	if component.Board().Has(board.MuteLight) {
+		ents = append(ents, m.brightness)
+	}
 	if component.Board().Has(board.Ring) {
 		ents = append(ents, m.ring)
 	}
@@ -168,6 +173,9 @@ func (m *Mute) Restore(c config.Config) {
 	m.settled(false)
 	slog.Info("restored", "what", "microphone mute", "muted", m.sw.Get(), "asked", want)
 
+	if m.led == nil {
+		return
+	}
 	m.applyBrightness(c.Microphone.LEDBright)
 	slog.Info("restored", "what", m.brightness.ObjectID, "using", label(c.Microphone.LEDBright))
 }

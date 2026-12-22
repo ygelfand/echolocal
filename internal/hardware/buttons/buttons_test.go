@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/input"
+
+	"github.com/ygelfand/echolocal/internal/board"
 )
 
 func press(c *Controller, down map[uint16]*held, code uint16, at, until uint64) {
@@ -31,6 +33,19 @@ func TestAnInstantMutePressIsPower(t *testing.T) {
 	for i := range want {
 		if got[i] != want[i] {
 			t.Errorf("event %d is %v, want %v", i, got[i], want[i])
+		}
+	}
+}
+
+func TestOnlyABoardWithAnInstantMuteButtonTapsThatFast(t *testing.T) {
+	const quick, pressed = 40 * time.Microsecond, 120 * time.Millisecond
+
+	for _, b := range board.All {
+		if want := b.Codename != "donut"; spurious(b, quick) != want {
+			t.Errorf("%s: a %s press is spurious = %t, want %t", b, quick, !want, want)
+		}
+		if spurious(b, pressed) {
+			t.Errorf("%s: a %s press is spurious", b, pressed)
 		}
 	}
 }
