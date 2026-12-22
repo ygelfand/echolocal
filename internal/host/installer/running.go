@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ygelfand/echolocal/internal/board"
 	"github.com/ygelfand/echolocal/internal/layout"
 )
 
@@ -90,7 +89,7 @@ func keepOriginals(r *run) (string, bool, error) {
 		return "already in " + originals, true, nil
 	}
 
-	script := restoreScript(r.board(), r.firewallHook())
+	script := restoreScript(r.board().Service, r.firewallHook())
 	if _, err := r.d.Shell(copyScript(r.system().Policy, r.board().Service, r.board().BootHooks)); err != nil {
 		return "", false, fmt.Errorf("copying the original files: %w", err)
 	}
@@ -115,6 +114,7 @@ for f in %[2]s /*.rc /system/etc/init/*.rc /vendor/etc/init/*.rc; do
   mkdir -p "%[1]s/files${f%%/*}"
   cp -p "$f" "%[1]s/files$f"
   cmp "$f" "%[1]s/files$f"
+  ls -Zd "$f" >> %[1]s/labels
 done
 [ -s %[1]s/files/%[3]s ]
 [ -s %[1]s/files/init.rc ]
@@ -122,10 +122,10 @@ sync)`, originals, strings.Join(files, " "), policy)
 }
 
 // restoreScript takes the root of the system partition: nothing in Fire OS, /system_root in recovery.
-func restoreScript(b board.Board, firewallHook string) string {
+func restoreScript(service, firewallHook string) string {
 	return fmt.Sprintf(`#!/system/bin/sh
 # Puts back what installing EchoLocal changed. Reboot afterwards.
-#   sh restore.sh [/system_root]
+#   sh /data/local/echolocal-originals/restore.sh [/system_root]
 at=${1%%/}
 from=${0%%/*}/files
 [ -n "$at" ] || %[1]s tools remount rw || mount -o remount,rw / || exit 1
@@ -139,12 +139,15 @@ for f in $(find . -type f); do
   if [ -f "$at/$f" ]; then cat "$f" > "$at/$f"; else cp -p "$f" "$at/$f"; fi
   cmp "$f" "$at/$f" || bad=1
 done
-chcon %[5]s "$at%[2]s"
+while read -r a b; do
+  case "$a" in u:*) label=$a f=$b;; *) label=$b f=$a;; esac
+  case "$(ls -Zd "$at$f")" in *"$label"*) ;; *) chcon "$label" "$at$f" || bad=1;; esac
+done < ../labels
 sync
 [ $bad = 0 ] || { echo "not everything was restored; do not reboot"; exit 1; }
 rm -f "$at%[3]s"
 rm -rf "$at%[4]s"
 sync
 echo restored
-`, layout.Binary, b.Service, firewallHook, layout.Dir, b.StockLabel)
+`, layout.Binary, service, firewallHook, layout.Dir)
 }

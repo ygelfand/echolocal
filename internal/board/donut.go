@@ -29,7 +29,7 @@ var Donut = Board{
 
 	Service:     "/system/bin/ledcontroller",
 	ServiceName: "ledcontroller",
-	StockLabel:  "u:object_r:ledd_exec:s0",
+	StockLabel:  "u:object_r:ledcontroller_exec:s0",
 	BootHooks:   []string{layout.StartAnimation, layout.StopAnimation},
 
 	FirewallHook: "/system/bin/debug_firewall.sh",

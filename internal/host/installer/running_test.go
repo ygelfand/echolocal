@@ -78,8 +78,16 @@ func TestRestorePutsTheOriginalsBack(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Stand-ins for toybox's, which know SELinux labels where the host's may not.
+	bin, relabelled := filepath.Join(dir, "bin"), filepath.Join(dir, "relabelled")
+	write(filepath.Join(bin, "ls"), "#!/bin/sh\necho u:object_r:system_file:s0 $2\n")
+	write(filepath.Join(bin, "chcon"), "#!/bin/sh\necho $1 $2 >> "+relabelled+"\n")
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	write(filepath.Join(kept, "labels"),
+		"u:object_r:system_file:s0 /sepolicy\n"+board.Donut.StockLabel+" "+service+"\n")
+
 	script := filepath.Join(kept, "restore.sh")
-	write(script, restoreScript(board.Donut, board.Donut.FirewallHook))
+	write(script, restoreScript(service, board.Donut.FirewallHook))
 	out, err := exec.Command(sh, script, root).CombinedOutput()
 	if err != nil {
 		t.Fatalf("%v: %s", err, out)
@@ -92,6 +100,10 @@ func TestRestorePutsTheOriginalsBack(t *testing.T) {
 		if err != nil || string(got) != want {
 			t.Errorf("%s holds %q, %v; want %q", path, got, err, want)
 		}
+	}
+	got, err := os.ReadFile(relabelled)
+	if want := board.Donut.StockLabel + " " + filepath.Join(root, service) + "\n"; err != nil || string(got) != want {
+		t.Errorf("relabelled %q, %v; want only %q", got, err, want)
 	}
 	for _, path := range []string{"/system/app/echod", board.Donut.FirewallHook} {
 		if _, err := os.Stat(filepath.Join(root, path)); err == nil {

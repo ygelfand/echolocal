@@ -71,12 +71,11 @@ var Radar = Layout{
 	},
 }
 
-// Donut's unlock leaves root adb and verity off, and its USB port is inside the case.
+// Donut's unlock leaves root adb and verity off, and its USB port is inside the case. Its own build number is
+// higher than OTAValue, so it stays, and the disabled updaters are what keep an OTA away.
 var Donut = Layout{
-	Policy:   "sepolicy",
-	OTAKey:   OTAKey,
-	OTAValue: OTAValue,
-	Running:  true,
+	Policy:  "sepolicy",
+	Running: true,
 }
 
 // Checkers and Cronos keep their root filesystem in the boot ramdisk.
