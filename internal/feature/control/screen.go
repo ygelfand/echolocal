@@ -53,7 +53,7 @@ func showing(t *harness.Tree) {
 		screencmd.Warning(nws.Get),
 		screencmd.Wallpaper(poster.Get),
 		screencmd.Reload(lovelace.Get),
-		screencmd.Dashboard(lovelace.Get),
+		screencmd.Engine(chromecast.Engine),
 		screencmd.App(func() []sharedapps.App { return apps.Get().List() }),
 	)
 	t.Add(harness.DeviceTask, ready)

@@ -11,18 +11,21 @@ require (
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/viper v1.21.0
 	github.com/ygelfand/go-esphome-device v0.0.24
-	github.com/ygelfand/libcountertop v0.1.1-0.20261221134052-ad84e5518b44
+	github.com/ygelfand/libcountertop v0.1.1-0.20261222235720-1da195cc66a1
 	github.com/zserge/microwakeword v0.0.0-20260330234603-bfaf3840114e
 )
 
 require (
 	charm.land/huh/v2 v2.0.3 // indirect
 	filippo.io/cpace v0.0.0-20210101143347-24d601e2e469 // indirect
+	github.com/Eyevinn/go-608 v0.9.0 // indirect
+	github.com/Eyevinn/mp4ff v0.55.0 // indirect
 	github.com/Sendspin/sendspin-go v1.8.2 // indirect
 	github.com/abema/go-mp4 v1.7.4 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/antzucaro/matchr v0.0.0-20221106193745-7bed6ef61ef9 // indirect
 	github.com/asticode/go-astikit v0.30.0 // indirect
+	github.com/asticode/go-astisub v0.45.0 // indirect
 	github.com/asticode/go-astits v1.17.0 // indirect
 	github.com/at-wat/ebml-go v0.19.4 // indirect
 	github.com/atotto/clipboard v0.1.4 // indirect

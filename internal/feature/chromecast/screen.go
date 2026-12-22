@@ -124,7 +124,9 @@ func nameservers() []string {
 
 func pictures() func() playback.Target {
 	return func() playback.Target {
-		return video.Target(display.Get(), component.Board().MaxFPS)
+		t := video.Target(display.Get(), component.Board().MaxFPS)
+		t.DecodeWidth, t.DecodeHeight = component.Board().DecodeWidth, component.Board().DecodeHeight
+		return t
 	}
 }
 

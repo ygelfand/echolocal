@@ -30,6 +30,8 @@ var get = sync.OnceValue(func() *sharedplayer.Player {
 		Media:       media.Get(),
 		Queue:       queue(),
 		Favorite:    favorite(),
+		Waveform:    waveform(),
+		Seeker:      seeker(),
 		OpenPort: func() {
 			if err := firewall.Open(firewall.Sendspin, Port); err != nil {
 				slog.Error("opening the sendspin port failed", "port", Port, "err", err)

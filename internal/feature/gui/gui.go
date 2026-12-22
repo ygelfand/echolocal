@@ -21,6 +21,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/component"
 	"github.com/ygelfand/echolocal/internal/config"
 	"github.com/ygelfand/echolocal/internal/feature/a2dp"
+	"github.com/ygelfand/echolocal/internal/feature/apps"
 	"github.com/ygelfand/echolocal/internal/feature/assistant"
 	"github.com/ygelfand/echolocal/internal/feature/cameras"
 	"github.com/ygelfand/echolocal/internal/feature/chromecast"
@@ -82,6 +83,7 @@ var Get = sync.OnceValue(func() *screens.App {
 		},
 		UI:           look,
 		Weather:      config.WeatherSection,
+		Media:        config.MediaSection,
 		Brand:        theme.Brand,
 		Logo:         echoui.Logo().Light,
 		Night:        echoui.Logo().Dark,
@@ -119,6 +121,7 @@ var Get = sync.OnceValue(func() *screens.App {
 		BluetoothSources: func() shell.View {
 			return sharedsettings.BluetoothSourcesPage(a2dp.Get(), featureshell.Get())
 		},
+		Caster:  chromecast.Caster(),
 		Lyrics:  lyrics.Build(product.Get()),
 		Volume:  volume.Get(),
 		Streams: config.Streams(),
@@ -177,5 +180,6 @@ var Get = sync.OnceValue(func() *screens.App {
 		extend(look, &o, self)
 	}
 	app = screens.New(o)
+	apps.Get().Add(app.CastApp())
 	return app
 })

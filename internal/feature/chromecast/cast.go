@@ -14,6 +14,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
 	"github.com/ygelfand/libcountertop/pkg/media/castgroups"
 	"github.com/ygelfand/libcountertop/pkg/media/castreceiver"
+	"github.com/ygelfand/libcountertop/pkg/media/castto"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 	"github.com/ygelfand/libcountertop/pkg/system/clock"
@@ -162,3 +163,13 @@ var castID = sync.OnceValue(func() string {
 })
 
 func ID() string { return castID() }
+
+var caster = sync.OnceValue(func() *castto.Caster {
+	return castto.New(castto.Options{
+		Self:   ID,
+		Media:  func() castto.Media { return media.Get() },
+		Volume: volume.Muting(media.Get().Levels, config.StreamMedia),
+	})
+})
+
+func Caster() *castto.Caster { return caster() }

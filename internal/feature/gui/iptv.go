@@ -24,4 +24,5 @@ func extendIPTV(look *widgets.UI, o *screens.Options, _ func() *screens.App) {
 	})
 	apps.Get().Add(tv.App())
 	o.Views = append(o.Views, tv.Screen)
+	o.Channels = tv
 }
