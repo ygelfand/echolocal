@@ -202,6 +202,7 @@ func (p *Player) open() error {
 		return fmt.Errorf("speaker: opening mixer: %w", err)
 	}
 
+	write(m, p.sequences().before)
 	pb, err := alsa.OpenPlayback(Card, PlaybackDevice, alsa.Config{
 		Channels:   Channels,
 		Rate:       Rate,
@@ -346,7 +347,10 @@ func (p *Player) apply(seq []kctl) {
 	if mixer == nil {
 		return
 	}
+	write(mixer, seq)
+}
 
+func write(mixer *alsa.Mixer, seq []kctl) {
 	for _, c := range seq {
 		var err error
 		switch {

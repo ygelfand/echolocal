@@ -6,6 +6,8 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 	"github.com/ygelfand/libcountertop/pkg/settings/storage"
 
+	"github.com/ygelfand/echolocal/internal/board"
+	"github.com/ygelfand/echolocal/internal/defaults"
 	"github.com/ygelfand/echolocal/internal/layout"
 )
 
@@ -13,7 +15,15 @@ var once sync.Once
 var shared *Store
 var loadErr error
 
-func store() *Store    { once.Do(func() { shared, loadErr = Load(layout.StatePath) }); return shared }
+// Packages reach this from their init, before boot.Run can say which board it is.
+func store() *Store {
+	once.Do(func() {
+		defaults.Use(board.Detect())
+		shared, loadErr = Load(layout.StatePath)
+	})
+	return shared
+}
+
 func Get() Config      { return store().Get() }
 func Set() Writer      { return store().Set() }
 func LoadError() error { store(); return loadErr }

@@ -30,10 +30,15 @@ var ampOffSequence = []kctl{
 // The vendor's mixer_paths.xml: the DL1 routes of its initial block, then its normal-playback paths.
 func sequencesFor(func(control string) bool) sequences {
 	return sequences{
-		init: []kctl{
+		// The kernel has "no backend DAIs enabled for DL1 Playback" until these are on.
+		before: []kctl{
 			{name: "O03 I05 Switch", value: "On"},
 			{name: "O04 I06 Switch", value: "On"},
 			{name: codecFeed, value: "On"},
+			{name: ampVolume, level: 0},
+			{name: ampFeed, value: "On"},
+		},
+		init: []kctl{
 			{name: ampLevel, level: ampLevelStock},
 			{name: ampVolume, level: 0},
 		},

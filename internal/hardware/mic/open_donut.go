@@ -4,9 +4,12 @@ package mic
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 	"strconv"
 	"strings"
+
+	"github.com/ygelfand/libcountertop/pkg/audio/alsa"
 )
 
 const (
@@ -38,7 +41,29 @@ const refName = "DL1_AWB_Record"
 
 const pcmList = "/proc/asound/pcm"
 
-func setupConverter() {}
+// The kernel has "no backend DAIs enabled for Ref In Capture" until these are on. Amazon's mixer service set them.
+var captureSetup = []struct {
+	name  string
+	value uint32
+}{
+	{"O05 I05 Switch", 1},
+	{"O06 I06 Switch", 1},
+}
+
+func setupConverter() {
+	m, err := alsa.OpenMixer(Card)
+	if err != nil {
+		slog.Error("opening the mixer failed", "err", err)
+		return
+	}
+	defer m.Close()
+
+	for _, c := range captureSetup {
+		if err := m.SetInt(c.name, c.value); err != nil {
+			slog.Error("setting up the microphones failed", "control", c.name, "err", err)
+		}
+	}
+}
 
 func referenceDevice() (int, error) {
 	b, err := os.ReadFile(pcmList)
