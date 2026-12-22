@@ -30,6 +30,14 @@ func TestARunningBoardStaysOutOfRecovery(t *testing.T) {
 	}
 }
 
+func TestARunningBoardStartsEchodWithTheReboot(t *testing.T) {
+	r := &run{}
+	r.cfg.Profile.System = sysimg.Donut
+	if _, skip, err := startService(r); err != nil || !skip || !r.reboot {
+		t.Errorf("skip=%t err=%v reboot=%t, want skipped with a reboot due", skip, err, r.reboot)
+	}
+}
+
 func TestRunningChecksRefuseRecoveryAndMissingRoot(t *testing.T) {
 	for name, s := range map[string]state{
 		"recovery": {rooted: true, recovery: true},

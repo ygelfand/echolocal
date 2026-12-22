@@ -266,6 +266,13 @@ func stopService(r *run) (string, bool, error) {
 
 // ctl.start returns before the process has run.
 func startService(r *run) (string, bool, error) {
+	// echod turns network adb off as it starts, and that may be all this install is connected by. Until init has
+	// read the new service block it would not run as root either.
+	if r.system().Running {
+		r.reboot = true
+		return "starts with the reboot", true, nil
+	}
+
 	name := r.board().ServiceName
 	before, _ := r.d.Getprop(layout.StartedProp)
 
