@@ -7,13 +7,21 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"syscall"
 
 	"github.com/ygelfand/libcountertop/pkg/audio/alsa"
 	"github.com/ygelfand/libcountertop/pkg/audio/resample"
 )
 
+// pcm is an open capture device, as alsa.Capture is.
+type pcm interface {
+	Read(buf []byte) (int, error)
+	Delay() (int, error)
+	Close() error
+}
+
 type paired struct {
-	mics, ref    *alsa.Capture
+	mics, ref    pcm
 	micRS, refRS *resample.Rational
 
 	micRaw, refRaw []byte
@@ -60,22 +68,35 @@ func (p *paired) start() error {
 		return fmt.Errorf("reference: %w", err)
 	}
 
-	mics, err := alsa.Open(Card, micDevice, alsa.Config{
-		Channels:   micChannels,
-		Rate:       micRate,
-		Format:     alsa.FormatS32LE,
-		Bits:       32,
-		PeriodSize: micPeriod,
-		Periods:    micPeriods,
-	})
+	var mics *alsa.Capture
+	openMics := func() error {
+		var err error
+		mics, err = alsa.Open(Card, micDevice, alsa.Config{
+			Channels:   micChannels,
+			Rate:       micRate,
+			Format:     alsa.FormatS32LE,
+			Bits:       32,
+			PeriodSize: micPeriod,
+			Periods:    micPeriods,
+		})
+		return err
+	}
+	if alignReference {
+		err = drainWhile(ref, p.refRaw, openMics)
+	} else {
+		err = openMics()
+	}
 	if err != nil {
+		if mics != nil {
+			_ = mics.Close()
+		}
 		_ = ref.Close()
 		return fmt.Errorf("microphones: %w", err)
 	}
 
 	p.ref, p.mics = ref, mics
 	if alignReference {
-		if err := p.align(); err != nil {
+		if err := align(ref, mics, p.refRaw, p.micRaw); err != nil {
 			p.stop()
 			return fmt.Errorf("aligning the reference: %w", err)
 		}
@@ -83,31 +104,89 @@ func (p *paired) start() error {
 	return nil
 }
 
-// The reference starts first, so it holds audio from before the microphones' first sample. Left there, the
-// microphones would lead the reference by however long the second open took.
-func (p *paired) align() error {
-	refs, err := p.ref.Delay()
-	if err != nil {
-		return err
-	}
-	mics, err := p.mics.Delay()
-	if err != nil {
-		return err
-	}
+// drainWhile keeps ref from overrunning while open runs: the microphones take longer to open than ref can buffer.
+func drainWhile(ref pcm, buf []byte, open func() error) error {
+	opened := make(chan struct{})
+	drained := make(chan error, 1)
+	go func() {
+		for {
+			select {
+			case <-opened:
+				drained <- nil
+				return
+			default:
+			}
+			if _, err := ref.Read(buf); err != nil && !errors.Is(err, alsa.ErrOverrun) {
+				drained <- fmt.Errorf("draining the reference: %w", err)
+				return
+			}
+		}
+	}()
 
-	for left := surplus(refs, mics); left > 0; {
-		n, err := p.ref.Read(p.refRaw[:min(left, refPeriod)*refChannels*2])
+	err := open()
+	close(opened)
+	return errors.Join(err, <-drained)
+}
+
+const alignTries = 3
+
+// align drops the older audio from whichever stream holds more of it, so both start at the same moment.
+func align(ref, mics pcm, refRaw, micRaw []byte) error {
+	var err error
+	for range alignTries {
+		if err = alignOnce(ref, mics, refRaw, micRaw); !errors.Is(err, alsa.ErrOverrun) {
+			return err
+		}
+	}
+	return err
+}
+
+func alignOnce(ref, mics pcm, refRaw, micRaw []byte) error {
+	refs, err := pending(ref, refRaw)
+	if err != nil {
+		return err
+	}
+	held, err := pending(mics, micRaw)
+	if err != nil {
+		return err
+	}
+	dropRef, dropMics := surplus(refs, held)
+	if err := discard(ref, refRaw, dropRef, refChannels*2); err != nil {
+		return err
+	}
+	return discard(mics, micRaw, dropMics, micChannels*4)
+}
+
+// pending is how many frames p holds unread. A stream that has overrun only restarts when it is read.
+func pending(p pcm, buf []byte) (int, error) {
+	n, err := p.Delay()
+	if errors.Is(err, syscall.EPIPE) {
+		if _, err := p.Read(buf); err != nil {
+			return 0, err
+		}
+		return 0, alsa.ErrOverrun
+	}
+	return n, err
+}
+
+func discard(p pcm, buf []byte, frames, frameBytes int) error {
+	for left := frames * frameBytes; left > 0; {
+		n, err := p.Read(buf[:min(left, len(buf))])
 		if err != nil {
 			return err
 		}
-		left -= n / (refChannels * 2)
+		left -= n
 	}
 	return nil
 }
 
-// surplus is how many reference frames to drop so an echo never precedes its reference.
-func surplus(refs, mics int) int {
-	return max(refs-mics*refRate/micRate+refRate*alignGuardMS/1000, 0)
+// surplus is how many frames to drop from each stream so an echo never precedes its reference.
+func surplus(refs, mics int) (dropRef, dropMics int) {
+	d := refs - mics*refRate/micRate + refRate*alignGuardMS/1000
+	if d < 0 {
+		return 0, -d * micRate / refRate
+	}
+	return d, 0
 }
 
 // sample narrows a 32-bit slot to 16 bits, saturating where micShift keeps more than the top half.
@@ -152,11 +231,11 @@ func (p *paired) Delay() (int, error) {
 	if p.mics == nil {
 		return 0, errors.New("mic: the paired capture is not open")
 	}
-	pending, err := p.mics.Delay()
+	held, err := p.mics.Delay()
 	if err != nil {
 		return 0, err
 	}
-	return pending*Rate/micRate + len(p.micOut)/micChannels, nil
+	return held*Rate/micRate + len(p.micOut)/micChannels, nil
 }
 
 func (p *paired) fill() error {
@@ -179,9 +258,9 @@ func (p *paired) fill() error {
 	return nil
 }
 
-func (p *paired) read(pcm *alsa.Capture, buf []byte) error {
+func (p *paired) read(from pcm, buf []byte) error {
 	for got := 0; got < len(buf); {
-		n, err := pcm.Read(buf[got:])
+		n, err := from.Read(buf[got:])
 		if errors.Is(err, alsa.ErrOverrun) {
 			if rerr := p.restart(); rerr != nil {
 				return fmt.Errorf("mic: restarting the paired capture: %w", rerr)

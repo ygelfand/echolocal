@@ -3,8 +3,14 @@
 package mic
 
 import (
+	"errors"
 	"slices"
+	"sync"
+	"syscall"
 	"testing"
+	"time"
+
+	"github.com/ygelfand/libcountertop/pkg/audio/alsa"
 
 	"github.com/ygelfand/echolocal/internal/config"
 )
@@ -45,16 +51,124 @@ func TestDonutDoesNotOfferDelayAndSum(t *testing.T) {
 	}
 }
 
-func TestTheReferenceDropsWhatPredatesTheMicrophones(t *testing.T) {
-	const guard = refRate * alignGuardMS / 1000
-	for _, tt := range []struct{ refs, mics, want int }{
-		{refs: 960, mics: 0, want: 960 + guard},
-		{refs: 960, mics: 160, want: 480 + guard},
-		{refs: 0, mics: 160, want: 0},
-	} {
-		if got := surplus(tt.refs, tt.mics); got != tt.want {
-			t.Errorf("surplus(%d, %d) = %d, want %d", tt.refs, tt.mics, got, tt.want)
+// fakePCM holds audio that keeps arriving, a millisecond per tick of the shared clock.
+type fakePCM struct {
+	mu         sync.Mutex
+	frameBytes int
+	held, size int
+	head       int
+	overran    bool
+	overruns   int
+}
+
+func (f *fakePCM) arrive(frames int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.overran {
+		return
+	}
+	f.held += frames
+	if f.held > f.size {
+		f.overran = true
+	}
+}
+
+func (f *fakePCM) Delay() (int, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.overran {
+		return 0, syscall.EPIPE
+	}
+	return f.held, nil
+}
+
+func (f *fakePCM) Read(buf []byte) (int, error) {
+	want := len(buf) / f.frameBytes
+	for {
+		f.mu.Lock()
+		if f.overran {
+			f.overran, f.held = false, 0
+			f.overruns++
+			f.mu.Unlock()
+			return 0, alsa.ErrOverrun
 		}
+		if f.held >= want {
+			f.held -= want
+			f.head += want
+			f.mu.Unlock()
+			return want * f.frameBytes, nil
+		}
+		f.held += refPeriod / 10
+		f.mu.Unlock()
+		time.Sleep(10 * time.Microsecond)
+	}
+}
+
+func (f *fakePCM) Close() error { return nil }
+
+func fakes(refs, held int) (ref, mics *fakePCM) {
+	return &fakePCM{frameBytes: refChannels * 2, held: refs, size: refPeriod * refPeriods},
+		&fakePCM{frameBytes: micChannels * 4, held: held, size: micPeriod * micPeriods}
+}
+
+func buffers() (refRaw, micRaw []byte) {
+	return make([]byte, refPeriod*refChannels*2), make([]byte, micPeriod*micChannels*4)
+}
+
+func TestTheOlderStreamDropsItsSurplus(t *testing.T) {
+	const guard = refRate * alignGuardMS / 1000
+	for _, tt := range []struct{ refs, mics, dropRef, dropMics int }{
+		{refs: 960, mics: 0, dropRef: 960 + guard},
+		{refs: 960, mics: 160, dropRef: 480 + guard},
+		{refs: 0, mics: 160, dropMics: 160 - guard*micRate/refRate},
+		{refs: 480, mics: 1600, dropMics: 1440 - guard*micRate/refRate},
+	} {
+		ref, mics := fakes(tt.refs, tt.mics)
+		refRaw, micRaw := buffers()
+		if err := align(ref, mics, refRaw, micRaw); err != nil {
+			t.Fatal(err)
+		}
+		if ref.head != tt.dropRef || mics.head != tt.dropMics {
+			t.Errorf("refs %d, mics %d: dropped %d and %d, want %d and %d",
+				tt.refs, tt.mics, ref.head, mics.head, tt.dropRef, tt.dropMics)
+		}
+	}
+}
+
+func TestAligningRestartsAStreamThatOverran(t *testing.T) {
+	ref, mics := fakes(0, 160)
+	ref.overran = true
+	refRaw, micRaw := buffers()
+	if err := align(ref, mics, refRaw, micRaw); err != nil {
+		t.Fatalf("an overrun reference failed the alignment: %v", err)
+	}
+	if ref.overruns != 1 {
+		t.Errorf("the reference restarted %d times, want 1", ref.overruns)
+	}
+}
+
+// A donut's microphones took 110 ms to open, longer than the reference's 100 ms buffer.
+func TestTheReferenceSurvivesASlowMicrophoneOpen(t *testing.T) {
+	ref, _ := fakes(0, 0)
+	refRaw, _ := buffers()
+	err := drainWhile(ref, refRaw, func() error {
+		for range 300 {
+			ref.arrive(refRate / 1000)
+			time.Sleep(time.Millisecond)
+		}
+		return nil
+	})
+	if err != nil || ref.overruns != 0 {
+		t.Errorf("drained with error %v and %d overruns", err, ref.overruns)
+	}
+}
+
+func TestAFailedMicrophoneOpenIsReported(t *testing.T) {
+	ref, _ := fakes(0, 0)
+	refRaw, _ := buffers()
+	want := errors.New("busy")
+	if err := drainWhile(ref, refRaw, func() error { return want }); !errors.Is(err, want) {
+		t.Errorf("drainWhile = %v, want %v", err, want)
 	}
 }
 
