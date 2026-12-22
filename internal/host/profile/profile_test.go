@@ -88,8 +88,12 @@ func TestEveryPatchAProfileWritesIsTheOneItsHashNames(t *testing.T) {
 }
 
 // donut has a board and no boot image or system patches: the installer must refuse it.
-func TestDonutIsRefused(t *testing.T) {
-	if _, err := For(board.Donut.Device); err == nil {
-		t.Error("the installer accepts a donut")
+func TestDonutKeepsItsBootImage(t *testing.T) {
+	p, err := For(board.Donut.Device)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Boot.SHA256 != "" || !p.System.Running {
+		t.Errorf("donut writes boot image %q, patched while running: %t", p.Boot.SHA256, p.System.Running)
 	}
 }

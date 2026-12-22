@@ -11,6 +11,8 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/host/adb"
 
 	"github.com/ygelfand/echolocal/internal/host/bootimg"
+	"github.com/ygelfand/echolocal/internal/host/profile"
+	"github.com/ygelfand/echolocal/internal/host/sysimg"
 )
 
 // Amazon's adbd drops privileges however ro.secure is set.
@@ -29,9 +31,11 @@ var flashSteps = []step{
 	{"check approval", checkApproval},
 	{"reboot to recovery", bootRecovery},
 	{"check target partition", checkPartition},
+	{"check it can be patched while running", checkRunning},
 	{"write the boot image", writeImage},
 	{"verify what was written", verifyImage},
 	{"disable dm-verity", disableVerity},
+	{"keep the original files", keepOriginals},
 	{"patch the root filesystem", patchSystem},
 	{"clear the saved usb config", clearUSBConfig},
 	{"reboot to android", bootAndroid},
@@ -47,9 +51,12 @@ type state struct {
 	enforcing  string
 
 	slot string
+
+	// unpatched is a board patched while running whose next boot would still enforce.
+	unpatched bool
 }
 
-func (s state) ready() bool { return s.rooted && s.permissive && !s.recovery }
+func (s state) ready() bool { return s.rooted && s.permissive && !s.recovery && !s.unpatched }
 
 func (s state) String() string {
 	return fmt.Sprintf("root=%t selinux=%s", s.rooted, strings.TrimSpace(s.enforcing))
@@ -63,8 +70,8 @@ type BootState struct {
 	Partition string
 }
 
-func Probe(d *adb.Device) (BootState, error) {
-	s, err := probe(d)
+func Probe(d *adb.Device, p profile.Profile) (BootState, error) {
+	s, err := probe(d, p.System)
 	return BootState{
 		Ready:     s.ready(),
 		Summary:   s.String(),
@@ -72,7 +79,7 @@ func Probe(d *adb.Device) (BootState, error) {
 	}, err
 }
 
-func probe(d *adb.Device) (state, error) {
+func probe(d *adb.Device, system sysimg.Layout) (state, error) {
 	var s state
 	var err error
 
@@ -94,11 +101,19 @@ func probe(d *adb.Device) (state, error) {
 
 	s.enforcing, _ = d.Shell("getenforce")
 	s.permissive = !strings.EqualFold(strings.TrimSpace(s.enforcing), "enforcing")
+
+	if system.Running {
+		_, code, err := d.ShellCode("grep -q '" + enforceOff + "' /init.rc")
+		if err != nil {
+			return s, err
+		}
+		s.unpatched = code != 0
+	}
 	return s, nil
 }
 
 func checkState(r *run) (string, bool, error) {
-	s, err := probe(r.d)
+	s, err := probe(r.d, r.system())
 	if err != nil {
 		return "", false, err
 	}
@@ -241,6 +256,9 @@ func bootRecovery(r *run) (string, bool, error) {
 	if detail, skip := r.done(); skip {
 		return detail, true, nil
 	}
+	if r.system().Running {
+		return "this board is patched while it runs", true, nil
+	}
 
 	if !r.state.recovery {
 		if err := r.d.Reboot(adb.StateRecovery); err != nil {
@@ -382,6 +400,9 @@ func bootAndroid(r *run) (string, bool, error) {
 	if detail, skip := r.done(); skip {
 		return detail, true, nil
 	}
+	if r.system().Running {
+		return "waits until EchoLocal is installed", true, nil
+	}
 	if err := r.d.Reboot(""); err != nil {
 		return "", false, err
 	}
@@ -403,7 +424,7 @@ func bootAndroid(r *run) (string, bool, error) {
 }
 
 func confirmRoot(r *run) (string, bool, error) {
-	s, err := probe(r.d)
+	s, err := probe(r.d, r.system())
 	if err != nil {
 		return "", false, err
 	}

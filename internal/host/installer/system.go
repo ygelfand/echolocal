@@ -222,15 +222,20 @@ func patchSystem(r *run) (string, bool, error) {
 		return "the root filesystem is in the boot image", true, nil
 	}
 
-	at, err := r.mountSystem()
-	if err != nil {
-		return "", false, err
-	}
-	defer func() {
-		if _, err := r.d.Shell("sync; umount " + at); err != nil {
-			slog.Error("unmounting the system partition failed", "at", at, "err", err)
+	var at string
+	if r.system().Running {
+		defer func() { _, _ = r.d.Shell("sync") }()
+	} else {
+		var err error
+		if at, err = r.mountSystem(); err != nil {
+			return "", false, err
 		}
-	}()
+		defer func() {
+			if _, err := r.d.Shell("sync; umount " + at); err != nil {
+				slog.Error("unmounting the system partition failed", "at", at, "err", err)
+			}
+		}()
+	}
 
 	layout := r.system()
 
@@ -369,8 +374,17 @@ func (r *run) writeInPlace(path string, data []byte) error {
 	}
 	defer func() { _, _ = r.d.Shell("rm -f " + staged) }()
 
-	_, err := r.d.Shell(fmt.Sprintf("cat %s > %s", staged, path))
-	return err
+	if _, err := r.d.Shell(fmt.Sprintf("cat %s > %s", staged, path)); err != nil {
+		return err
+	}
+	if !r.system().Running {
+		return nil
+	}
+	// A running board has no recovery to hand, so a short write has to be caught before the reboot.
+	if _, err := r.d.Shell(fmt.Sprintf("sync; cmp %s %s", staged, path)); err != nil {
+		return fmt.Errorf("%s does not read back as written: %w", path, err)
+	}
+	return nil
 }
 
 func (r *run) stopServices() ([]string, error) {

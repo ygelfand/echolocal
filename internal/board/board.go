@@ -61,6 +61,9 @@ type Board struct {
 
 	BootHooks []string
 
+	// FirewallHook is the script the board's firewall.sh runs last; empty is layout.FirewallHook.
+	FirewallHook string
+
 	Model string
 
 	DefaultName string

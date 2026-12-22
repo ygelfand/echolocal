@@ -5,7 +5,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/lib/asp"
 )
 
-// Donut is the 3rd-generation Echo Dot of 2018. There is no installer profile for it yet.
+// Donut is the 3rd-generation Echo Dot of 2018.
 var Donut = Board{
 	Device:       "donut_puffin",
 	Codename:     "donut",
@@ -31,4 +31,6 @@ var Donut = Board{
 	ServiceName: "ledcontroller",
 	StockLabel:  "u:object_r:ledd_exec:s0",
 	BootHooks:   []string{layout.StartAnimation, layout.StopAnimation},
+
+	FirewallHook: "/system/bin/debug_firewall.sh",
 }

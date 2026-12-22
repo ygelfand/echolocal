@@ -259,7 +259,7 @@ install-echod: PACK = $(UPX) --lzma -2
 install-echod: $(UPX) ## Install echod into /system/app/echod, built for whatever board is attached
 	@$(MAKE) --no-print-directory device
 	@eval "$$($(BOARD_SH))"; \
-		board=$$(echo "$(BOARD_BUILDS)" | tr ' ' '\n' | grep -x "$$codename" || true); \
+		board=$$(echo "$(BOARD_BUILDS) $(DOT_BOARDS)" | tr ' ' '\n' | grep -x "$$codename" || true); \
 		$(MAKE) --no-print-directory build-echod $${board:+BOARD=$$board} PACK="$(PACK)" || exit 1; \
 		bin=$(BUILD_DIR)/echod$${board:+-$$board}-$(DOT_ARCH); \
 		$(ADB) shell "setprop ctl.stop $$service; sleep 1"; \

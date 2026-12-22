@@ -19,11 +19,15 @@ type Layout struct {
 	Gate []string
 
 	ServiceRC string
+
+	// Running patches the system from the running OS rather than from recovery. The board needs root adb and
+	// verity off beforehand.
+	Running bool
 }
 
 func (l Layout) Empty() bool {
 	return len(l.Partitions) == 0 && l.Policy == "" && len(l.Patches) == 0 &&
-		l.Adbd.Path == "" && len(l.Props) == 0 && len(l.Gate) == 0 && l.ServiceRC == ""
+		l.Adbd.Path == "" && len(l.Props) == 0 && len(l.Gate) == 0 && l.ServiceRC == "" && !l.Running
 }
 
 type Partition struct {
@@ -65,6 +69,14 @@ var Radar = Layout{
 		"ro.debuggable":          "1",
 		"persist.sys.usb.config": "mtp,adb",
 	},
+}
+
+// Donut's unlock leaves root adb and verity off, and its USB port is inside the case.
+var Donut = Layout{
+	Policy:   "sepolicy",
+	OTAKey:   OTAKey,
+	OTAValue: OTAValue,
+	Running:  true,
 }
 
 // Checkers and Cronos keep their root filesystem in the boot ramdisk.

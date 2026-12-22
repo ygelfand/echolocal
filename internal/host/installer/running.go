@@ -1,0 +1,150 @@
+package installer
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/ygelfand/echolocal/internal/board"
+	"github.com/ygelfand/echolocal/internal/layout"
+)
+
+// echo-dot-assist starts its own daemon and holds the same devices.
+var otherFirmware = []string{"/system/hassmic", "/system/etc/init/hassmic.rc", "/sepolicy.pre-hassmic"}
+
+// checkRunning proves everything the patch relies on before the first file is written.
+func checkRunning(r *run) (string, bool, error) {
+	if !r.system().Running {
+		return "this board is patched from recovery", true, nil
+	}
+	if detail, skip := r.done(); skip {
+		return detail, true, nil
+	}
+	if r.state.recovery {
+		return "", false, errors.New("the device is in recovery: start Fire OS and run this again")
+	}
+	if !r.state.rooted {
+		return "", false, errors.New("adb is not root: finish the board's unlock first")
+	}
+
+	for _, path := range otherFirmware {
+		there, err := r.d.Exists(path)
+		if err != nil {
+			return "", false, err
+		}
+		if there {
+			return "", false, fmt.Errorf("%s is there: uninstall echo-dot-assist first", path)
+		}
+	}
+
+	// With verity on, one changed block stops the partition from mounting.
+	verity, err := r.d.Getprop("ro.boot.veritymode")
+	if err != nil {
+		return "", false, err
+	}
+	if verity != "disabled" {
+		return "", false, fmt.Errorf("ro.boot.veritymode is %q, want disabled: refusing to write", verity)
+	}
+
+	if err := r.d.Remount(); err != nil {
+		return "", false, err
+	}
+	const probe = "/system/.echolocal"
+	if _, err := r.d.Shell("touch " + probe + " && rm " + probe); err != nil {
+		return "", false, fmt.Errorf("the system partition is still read-only: %w", err)
+	}
+
+	// Lasts until the reboot; the patch does the same from init.
+	if _, err := r.d.Shell("setenforce 0"); err != nil {
+		return "", false, fmt.Errorf("the kernel keeps selinux enforcing: %w", err)
+	}
+	mode, err := r.d.Shell("getenforce")
+	if err != nil {
+		return "", false, err
+	}
+	if mode = strings.TrimSpace(mode); !strings.EqualFold(mode, "permissive") {
+		return "", false, fmt.Errorf("selinux is %s after setenforce 0", mode)
+	}
+	return "verity off, writable, permissive", false, nil
+}
+
+const (
+	originals = "/data/local/echolocal-originals"
+	restorer  = originals + "/restore.sh"
+)
+
+// keepOriginals copies what the install changes, for restore.sh to put back. An existing copy is the older one, and
+// stays.
+func keepOriginals(r *run) (string, bool, error) {
+	if !r.system().Running {
+		return "this board is restored by a reflash", true, nil
+	}
+	if detail, skip := r.done(); skip {
+		return detail, true, nil
+	}
+	kept, err := r.d.Exists(restorer)
+	if err != nil {
+		return "", false, err
+	}
+	if kept {
+		return "already in " + originals, true, nil
+	}
+
+	script := restoreScript(r.board(), r.firewallHook())
+	if _, err := r.d.Shell(copyScript(r.system().Policy, r.board().Service, r.board().BootHooks)); err != nil {
+		return "", false, fmt.Errorf("copying the original files: %w", err)
+	}
+	// Written last, so it marks a complete copy.
+	if err := r.d.WriteFile(restorer, []byte(script), 0o700); err != nil {
+		return "", false, err
+	}
+	if _, err := r.d.Shell("sync"); err != nil {
+		return "", false, err
+	}
+	return originals, false, nil
+}
+
+func copyScript(policy, service string, hooks []string) string {
+	files := append([]string{"/" + policy, "/system/build.prop", service}, hooks...)
+	// A subshell, so a failure still reports its status over adb.
+	return fmt.Sprintf(`(set -e
+rm -rf %[1]s
+mkdir -p %[1]s/files
+for f in %[2]s /*.rc /system/etc/init/*.rc /vendor/etc/init/*.rc; do
+  [ -f "$f" ] || continue
+  mkdir -p "%[1]s/files${f%%/*}"
+  cp -p "$f" "%[1]s/files$f"
+  cmp "$f" "%[1]s/files$f"
+done
+[ -s %[1]s/files/%[3]s ]
+[ -s %[1]s/files/init.rc ]
+sync)`, originals, strings.Join(files, " "), policy)
+}
+
+// restoreScript takes the root of the system partition: nothing in Fire OS, /system_root in recovery.
+func restoreScript(b board.Board, firewallHook string) string {
+	return fmt.Sprintf(`#!/system/bin/sh
+# Puts back what installing EchoLocal changed. Reboot afterwards.
+#   sh restore.sh [/system_root]
+at=${1%%/}
+from=${0%%/*}/files
+[ -n "$at" ] || %[1]s tools remount rw || mount -o remount,rw / || exit 1
+[ -s "$from/sepolicy" ] || { echo "no originals in $from"; exit 1; }
+rm -f "$at%[2]s" || exit 1
+bad=0
+cd "$from" || exit 1
+for f in $(find . -type f); do
+  f=${f#./}
+  cmp -s "$f" "$at/$f" && continue
+  if [ -f "$at/$f" ]; then cat "$f" > "$at/$f"; else cp -p "$f" "$at/$f"; fi
+  cmp "$f" "$at/$f" || bad=1
+done
+chcon %[5]s "$at%[2]s"
+sync
+[ $bad = 0 ] || { echo "not everything was restored; do not reboot"; exit 1; }
+rm -f "$at%[3]s"
+rm -rf "$at%[4]s"
+sync
+echo restored
+`, layout.Binary, b.Service, firewallHook, layout.Dir, b.StockLabel)
+}
