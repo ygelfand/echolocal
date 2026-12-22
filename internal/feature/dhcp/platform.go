@@ -29,8 +29,11 @@ func init() {
 
 func (Platform) Name() string { return "dhcpcd hostname" }
 
+// A board with the Wifi cap leases its address through Client.
+func tellsDHCP(b board.Board) bool { return !b.Has(board.Wifi) && !b.DHCPAborts }
+
 func (Platform) Run(ctx context.Context) error {
-	if component.Board().Has(board.Wifi) {
+	if !tellsDHCP(component.Board()) {
 		return nil
 	}
 

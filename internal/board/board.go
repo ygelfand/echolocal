@@ -76,6 +76,9 @@ type Board struct {
 
 	MuteDir string
 
+	// DHCPAborts is a dhcpcd that dies when it is sent a hostname, taking the lease with it.
+	DHCPAborts bool
+
 	// A screen capture reads back through the same rotation it was drawn with.
 	PanelRotation int
 
