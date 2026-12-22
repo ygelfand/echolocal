@@ -1,4 +1,4 @@
-//go:build !board_athena && !board_donut
+//go:build !board_athena
 
 package mic
 

@@ -20,6 +20,7 @@ const (
 	RadarFBFV2    Tuning = "FilterBank_768cvxGLow + FBFV2 4micsSq 8 beams"
 	AthenaFBFV2   Tuning = "FilterBank_768cvxGLow + FBFV2 athena 4 mics 8 beams"
 	CrownFBFV2    Tuning = "FilterBank_768cvxGLow + FBFV2 crown 4 mics 8 beams"
+	DonutFBFV2    Tuning = "FilterBank_768cvxGLow + FBFV2 donut 4 mics 8 beams"
 	CheckersFBFV2 Tuning = "FilterBank_768cvxGLow + FBFV2 checkers 2 mics 7 beams"
 )
 
@@ -83,6 +84,7 @@ var known = []geometry{
 	radarFBFV2(),
 	athenaFBFV2(),
 	crownFBFV2(),
+	donutFBFV2(),
 	checkersFBFV2(),
 }
 
@@ -135,6 +137,15 @@ func athenaFBFV2() geometry {
 	g.name = AthenaFBFV2
 	g.mics = []int{0, 1, 2, 3}
 	g.boostDB = 2.2
+	return g
+}
+
+// donut's AFE.cfg: the same front end as athena's, also with no Channel Map. Mics Post AEC Output
+// Gain BoostdB 2.3. Which channel is which microphone has not been checked on a device.
+func donutFBFV2() geometry {
+	g := athenaFBFV2()
+	g.name = DonutFBFV2
+	g.boostDB = 2.3
 	return g
 }
 

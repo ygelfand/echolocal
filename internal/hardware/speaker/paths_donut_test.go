@@ -4,6 +4,15 @@ package speaker
 
 import "testing"
 
+func lastWrite(seq []kctl, name string) (kctl, bool) {
+	for i := len(seq) - 1; i >= 0; i-- {
+		if seq[i].name == name {
+			return seq[i], true
+		}
+	}
+	return kctl{}, false
+}
+
 func TestDonutMutesTheAmplifierExceptWhenOn(t *testing.T) {
 	seqs := sequencesFor(nil)
 	for which, seq := range map[string][]kctl{
@@ -12,11 +21,23 @@ func TestDonutMutesTheAmplifierExceptWhenOn(t *testing.T) {
 		"close":     seqs.close,
 		"headphone": seqs.path[OutputHeadphone],
 	} {
-		if last := seq[len(seq)-1]; last.name != ampVolume || last.level != 0 {
-			t.Errorf("the %s sequence ends on %+v, want %q at 0", which, last, ampVolume)
+		if k, ok := lastWrite(seq, ampVolume); !ok || k.level != 0 {
+			t.Errorf("the %s sequence leaves %q at %+v, want 0", which, ampVolume, k)
 		}
 	}
-	if last := seqs.on[len(seqs.on)-1]; last.name != ampVolume || last.level != ampVolumeFull {
-		t.Errorf("the on sequence ends on %+v, want %q at %d", last, ampVolume, ampVolumeFull)
+	if k, ok := lastWrite(seqs.on, ampVolume); !ok || k.level != ampVolumeFull {
+		t.Errorf("the on sequence leaves %q at %+v, want %d", ampVolume, k, ampVolumeFull)
+	}
+	if k, ok := lastWrite(seqs.on, ampFeed); !ok || k.value != "On" {
+		t.Errorf("the on sequence leaves %q at %+v, want On", ampFeed, k)
+	}
+}
+
+func TestDonutOpensTheJackOnlyForTheHeadphones(t *testing.T) {
+	seqs := sequencesFor(nil)
+	for which, want := range map[Output]string{OutputSpeaker: "OPEN", OutputHeadphone: "AUDIO_AMP"} {
+		if k, ok := lastWrite(seqs.path[which], jackMux); !ok || k.value != want {
+			t.Errorf("the %s path leaves %q at %+v, want %s", which, jackMux, k, want)
+		}
 	}
 }

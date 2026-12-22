@@ -9,15 +9,17 @@ import (
 	"github.com/ygelfand/echolocal/internal/config"
 )
 
-// The layout is the kernel's; the device numbers other than 1 are made up.
-const pcms = `00-00: MultiMedia1_PLayback snd-soc-dummy-dai-0 :  : playback 1
-00-01: TDM_Capture snd-soc-dummy-dai-1 :  : capture 1
-00-05: DL1_AWB_Record snd-soc-dummy-dai-5 :  : capture 1
+// From /proc/asound/pcm on a donut running NS65741.
+const pcms = `00-00: HMDI_PLayback : playback 1
+00-01: TDM_Capture : capture 1
+00-04: BTCVSD_Capture snd-soc-dummy-dai-4 : playback 1 : capture 1
+00-06: DL1_Playback : playback 1
+00-07: DL1_AWB_Record : capture 1
 `
 
 func TestTheReferenceIsFoundByName(t *testing.T) {
-	if got, err := captureNamed(pcms, refName); err != nil || got != 5 {
-		t.Errorf("captureNamed(%s) = %d, %v; want 5", refName, got, err)
+	if got, err := captureNamed(pcms, refName); err != nil || got != 7 {
+		t.Errorf("captureNamed(%s) = %d, %v; want 7", refName, got, err)
 	}
 	if got, err := captureNamed(pcms, "TDM_Capture"); err != nil || got != micDevice {
 		t.Errorf("captureNamed(TDM_Capture) = %d, %v; want %d", got, err, micDevice)
@@ -25,7 +27,7 @@ func TestTheReferenceIsFoundByName(t *testing.T) {
 }
 
 func TestAPlaybackDeviceIsNoReference(t *testing.T) {
-	if got, err := captureNamed(pcms, "MultiMedia1_PLayback"); err == nil {
+	if got, err := captureNamed(pcms, "DL1_Playback"); err == nil {
 		t.Errorf("captureNamed took playback device %d", got)
 	}
 }

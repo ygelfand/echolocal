@@ -11,10 +11,14 @@ const (
 
 const CenterMic = 0
 
+// The driver also lists ADC_C and ADC_D, which donut does not have.
+var adcs = []string{"A", "B"}
+
 // Four mics and no centre one: not the ring beam.go models.
 const delaySum = false
 
-// donut's AFE.cfg has not been read yet, so no vendor front end is claimed.
-var tunings []subband.Tuning
+// donut also ships a coefs_FBF_08.cfg its AFE.cfg does not name.
+var tunings = []subband.Tuning{subband.DonutFBFV2}
 
-const lowCutHz = 100
+// AFE.cfg "HPF 80Hz @ 16K".
+const lowCutHz = 80

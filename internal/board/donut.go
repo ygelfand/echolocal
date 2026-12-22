@@ -13,6 +13,8 @@ var Donut = Board{
 	DefaultName:  "Echo Dot",
 	Caps:         Ring | HeadphoneJack,
 	NativeAPI:    25,
+	RadioZone:    "wifi_temp",
+	Tuning:       Biscuit.Tuning,
 
 	MuteDir: "/sys/devices/platform/gpio-privacy",
 

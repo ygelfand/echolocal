@@ -27,7 +27,8 @@ const (
 	// Not measured on a donut yet: assumes samples left-justified in their 32-bit slots.
 	micShift = 16
 
-	micBoostDB = 0
+	// AFE.cfg MicBoostdB.
+	micBoostDB = 12
 )
 
 // The loopback of DL1, what the speaker is fed.
@@ -45,7 +46,7 @@ func referenceDevice() (int, error) {
 	return captureNamed(string(b), refName)
 }
 
-// A line of /proc/asound/pcm reads "00-01: TDM_Capture snd-soc-dummy-dai-1 :  : capture 1".
+// A line of /proc/asound/pcm reads "00-01: TDM_Capture : capture 1".
 func captureNamed(list, name string) (int, error) {
 	for line := range strings.Lines(list) {
 		id, rest, ok := strings.Cut(line, ": ")
