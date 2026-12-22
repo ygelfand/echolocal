@@ -20,6 +20,9 @@ const (
 	// Measured on athena: 24-bit samples in the low bits of each 32-bit slot.
 	micShift = 8
 
+	alignReference = false
+	alignGuardMS   = 0
+
 	// AFE.cfg MicBoostdB.
 	micBoostDB = 5.89
 )

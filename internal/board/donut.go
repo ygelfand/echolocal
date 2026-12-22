@@ -1,6 +1,9 @@
 package board
 
-import "github.com/ygelfand/echolocal/internal/layout"
+import (
+	"github.com/ygelfand/echolocal/internal/layout"
+	"github.com/ygelfand/echolocal/internal/lib/asp"
+)
 
 // Donut is the 3rd-generation Echo Dot of 2018. There is no installer profile for it yet.
 var Donut = Board{
@@ -14,7 +17,13 @@ var Donut = Board{
 	Caps:         Ring | HeadphoneJack,
 	NativeAPI:    25,
 	RadioZone:    "wifi_temp",
-	Tuning:       Biscuit.Tuning,
+
+	// biscuit's file names, with 2048-tap filters.
+	Tuning: asp.Files{
+		EQ:      Biscuit.Tuning.EQ,
+		Limiter: Biscuit.Tuning.Limiter,
+		Taps:    2048,
+	},
 
 	MuteDir: "/sys/devices/platform/gpio-privacy",
 

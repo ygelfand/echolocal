@@ -32,7 +32,10 @@ func openCapture() (stream, error) {
 		micIn:  make([]int16, micPeriod*micChannels),
 		refIn:  make([]int16, refPeriod*refChannels),
 	}
-	p.micRS.Headroom(float32(math.Pow(10, micBoostDB/20)))
+	// A resampler between equal rates passes samples through and has no filter to scale.
+	if micRate != Rate {
+		p.micRS.Headroom(float32(math.Pow(10, micBoostDB/20)))
+	}
 
 	if err := p.start(); err != nil {
 		return nil, err
@@ -71,7 +74,45 @@ func (p *paired) start() error {
 	}
 
 	p.ref, p.mics = ref, mics
+	if alignReference {
+		if err := p.align(); err != nil {
+			p.stop()
+			return fmt.Errorf("aligning the reference: %w", err)
+		}
+	}
 	return nil
+}
+
+// The reference starts first, so it holds audio from before the microphones' first sample. Left there, the
+// microphones would lead the reference by however long the second open took.
+func (p *paired) align() error {
+	refs, err := p.ref.Delay()
+	if err != nil {
+		return err
+	}
+	mics, err := p.mics.Delay()
+	if err != nil {
+		return err
+	}
+
+	for left := surplus(refs, mics); left > 0; {
+		n, err := p.ref.Read(p.refRaw[:min(left, refPeriod)*refChannels*2])
+		if err != nil {
+			return err
+		}
+		left -= n / (refChannels * 2)
+	}
+	return nil
+}
+
+// surplus is how many reference frames to drop so an echo never precedes its reference.
+func surplus(refs, mics int) int {
+	return max(refs-mics*refRate/micRate+refRate*alignGuardMS/1000, 0)
+}
+
+// sample narrows a 32-bit slot to 16 bits, saturating where micShift keeps more than the top half.
+func sample(slot uint32) int16 {
+	return int16(min(max(int32(slot)>>micShift, math.MinInt16), math.MaxInt16))
 }
 
 func (p *paired) restart() error {
@@ -130,7 +171,7 @@ func (p *paired) fill() error {
 		p.refIn[i] = int16(binary.LittleEndian.Uint16(p.refRaw[2*i:]))
 	}
 	for i := range p.micIn {
-		p.micIn[i] = int16(int32(binary.LittleEndian.Uint32(p.micRaw[4*i:])) >> micShift)
+		p.micIn[i] = sample(binary.LittleEndian.Uint32(p.micRaw[4*i:]))
 	}
 
 	p.micOut = append(p.micOut, p.micRS.Run(p.micIn)...)

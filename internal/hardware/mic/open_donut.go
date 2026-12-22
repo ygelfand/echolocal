@@ -10,25 +10,27 @@ import (
 )
 
 const (
-	// Device 1 is TDM_Capture, the two TLV320AIC3101s; it records at 16, 48 and 96 kHz.
+	// Device 1 is TDM_Capture, the two TLV320AIC3101s. Opened at 48 kHz it repeats samples; the vendor opens it at 16.
 	micDevice   = 1
 	micChannels = 4
 	refChannels = 2
 
-	// Both at the playback rate, so one resampler delay applies to the microphones and the reference.
-	micRate   = 48000
+	micRate   = 16000
 	micPeriod = micRate / 100
 	refRate   = 48000
 	refPeriod = refRate / 100
 
-	micPeriods = 6
-	refPeriods = 6
+	micPeriods = 16
+	refPeriods = 10
 
-	// Not measured on a donut yet: assumes samples left-justified in their 32-bit slots.
-	micShift = 16
+	// Measured on donut: 24-bit samples in the high bits of each 32-bit slot. Two bits short of the top half is
+	// AFE.cfg's MicBoostdB of 12.
+	micShift   = 14
+	micBoostDB = 0
 
-	// AFE.cfg MicBoostdB.
-	micBoostDB = 12
+	alignReference = true
+	// Covers the reference resampler's 0.6 ms delay and the granularity of the two DMA positions.
+	alignGuardMS = 3
 )
 
 // The loopback of DL1, what the speaker is fed.

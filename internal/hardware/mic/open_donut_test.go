@@ -44,3 +44,29 @@ func TestDonutDoesNotOfferDelayAndSum(t *testing.T) {
 		t.Errorf("donut offers %v, want no delay and sum", Mixings())
 	}
 }
+
+func TestTheReferenceDropsWhatPredatesTheMicrophones(t *testing.T) {
+	const guard = refRate * alignGuardMS / 1000
+	for _, tt := range []struct{ refs, mics, want int }{
+		{refs: 960, mics: 0, want: 960 + guard},
+		{refs: 960, mics: 160, want: 480 + guard},
+		{refs: 0, mics: 160, want: 0},
+	} {
+		if got := surplus(tt.refs, tt.mics); got != tt.want {
+			t.Errorf("surplus(%d, %d) = %d, want %d", tt.refs, tt.mics, got, tt.want)
+		}
+	}
+}
+
+func TestSamplesAreBoostedAndSaturate(t *testing.T) {
+	for slot, want := range map[uint32]int16{
+		0x00132d00: 0x4c,
+		0xfffa2400: -24,
+		0x7fffff00: 32767,
+		0x80000000: -32768,
+	} {
+		if got := sample(slot); got != want {
+			t.Errorf("sample(%#08x) = %d, want %d", slot, got, want)
+		}
+	}
+}
