@@ -202,7 +202,7 @@ func (p *Player) open() error {
 		return fmt.Errorf("speaker: opening mixer: %w", err)
 	}
 
-	write(m, p.sequences().before)
+	p.prepare(m)
 	pb, err := alsa.OpenPlayback(Card, PlaybackDevice, alsa.Config{
 		Channels:   Channels,
 		Rate:       Rate,
@@ -322,13 +322,22 @@ func (p *Player) watchJack(ctx context.Context) {
 	}
 }
 
-func (p *Player) choose() {
-	_, mixer := p.device()
-	if mixer == nil {
-		return
-	}
+type controls interface {
+	Find(name string) (alsa.Control, error)
+	SetEnum(name, item string) error
+	SetInt(name string, v uint32) error
+	SetBytes(name string, data []byte) error
+}
+
+// prepare readies the mixer for opening playback, which comes before Run.
+func (p *Player) prepare(m controls) {
+	p.choose(m)
+	write(m, p.sequences().before)
+}
+
+func (p *Player) choose(m controls) {
 	seq := sequencesFor(func(c string) bool {
-		_, err := mixer.Find(c)
+		_, err := m.Find(c)
 		return err == nil
 	})
 	p.pathMu.Lock()
@@ -350,7 +359,7 @@ func (p *Player) apply(seq []kctl) {
 	write(mixer, seq)
 }
 
-func write(mixer *alsa.Mixer, seq []kctl) {
+func write(mixer controls, seq []kctl) {
 	for _, c := range seq {
 		var err error
 		switch {
@@ -375,7 +384,6 @@ func (p *Player) Run(ctx context.Context) error {
 
 	// The vendor HAL's route change order: route with the amplifier off, let the codec idle, enable the amplifier, feed.
 	out := p.Output()
-	p.choose()
 	p.apply(p.sequences().init)
 	p.route()
 

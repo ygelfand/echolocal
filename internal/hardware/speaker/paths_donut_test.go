@@ -2,7 +2,11 @@
 
 package speaker
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/ygelfand/libcountertop/pkg/audio/alsa"
+)
 
 func lastWrite(seq []kctl, name string) (kctl, bool) {
 	for i := len(seq) - 1; i >= 0; i-- {
@@ -54,6 +58,24 @@ func TestDonutRoutesPlaybackBeforeOpeningIt(t *testing.T) {
 			if _, ok := lastWrite(seq, name); ok {
 				t.Errorf("the %s sequence changes %q, which reopening needs", which, name)
 			}
+		}
+	}
+}
+
+type written map[string]string
+
+func (w written) Find(name string) (alsa.Control, error) { return alsa.Control{Name: name}, nil }
+func (w written) SetEnum(name, item string) error        { w[name] = item; return nil }
+func (w written) SetInt(name string, _ uint32) error     { w[name] = "set"; return nil }
+func (w written) SetBytes(name string, _ []byte) error   { w[name] = "set"; return nil }
+
+// Playback is opened before Run, on a player that has chosen nothing yet.
+func TestDonutPreparesAPlayerThatHasNotRun(t *testing.T) {
+	got := written{}
+	new(Player).prepare(got)
+	for _, name := range []string{"O03 I05 Switch", "O04 I06 Switch", codecFeed, ampFeed} {
+		if got[name] != "On" {
+			t.Errorf("a new player opens playback with %q at %q, want On", name, got[name])
 		}
 	}
 }
