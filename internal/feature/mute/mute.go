@@ -44,6 +44,7 @@ type Mute struct {
 	brightness *esphome.Select
 	sound      *setting.Controls[config.Microphone]
 	line       privacy.Mute
+	changing   sync.Mutex
 	led        privacy.LED
 
 	ring  *esphome.Select
@@ -166,6 +167,9 @@ func (m *Mute) Restore(c config.Config) {
 
 	component.RestoreEffect(m.ring, c.Ring.Muted, nil, config.Set().Ring().Muted)
 
+	m.changing.Lock()
+	defer m.changing.Unlock()
+
 	want := c.Microphone.Muted
 	if err := m.line.Set(want); err != nil {
 		slog.Error("setting mute failed", "muted", want, "err", err)
@@ -184,6 +188,9 @@ func (m *Mute) Set(muted bool) {
 	if m.line == nil {
 		return
 	}
+	m.changing.Lock()
+	defer m.changing.Unlock()
+
 	if err := m.line.Set(muted); err != nil {
 		slog.Error("setting mute failed", "muted", muted, "err", err)
 		m.settled(false)
@@ -196,11 +203,17 @@ func (m *Mute) Toggle() {
 	if m.line == nil {
 		return
 	}
-	if !m.line.HardwareToggles() {
-		if _, err := m.line.Toggle(); err != nil {
-			slog.Error("toggling mute failed", "err", err)
+	m.changing.Lock()
+	defer m.changing.Unlock()
+
+	if m.line.HardwareToggles() {
+		// donut's driver also sends a press of its own when software cuts, and that changes nothing.
+		if !m.await(m.sw.Get()) {
 			return
 		}
+	} else if _, err := m.line.Toggle(); err != nil {
+		slog.Error("toggling mute failed", "err", err)
+		return
 	}
 	m.settled(true)
 }
@@ -249,13 +262,14 @@ func (m *Mute) settled(asked bool) {
 
 const pollInterval = 25 * time.Millisecond
 
-func (m *Mute) await(from bool) {
+func (m *Mute) await(from bool) (changed bool) {
 	for waited := time.Duration(0); waited < m.line.Lag(); waited += pollInterval {
 		if is, err := m.line.Get(); err != nil || is != from {
-			return
+			return true
 		}
 		time.Sleep(pollInterval)
 	}
+	return false
 }
 
 func (m *Mute) show(name string) {
