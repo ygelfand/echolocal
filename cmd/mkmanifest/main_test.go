@@ -27,6 +27,18 @@ func write(t *testing.T) (deployed, update.Manifest) {
 		}
 	}
 
+	var own []boardBuild
+	for _, b := range profile.Boards() {
+		if !b.OwnBuild {
+			continue
+		}
+		path := filepath.Join(dir, "echod-"+b.Codename+"-arm")
+		if err := os.WriteFile(path, []byte(b.Codename), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		own = append(own, boardBuild{Board: b.Codename, Arch: "arm", Path: path})
+	}
+
 	out := filepath.Join(dir, "manifest.json")
 	err := run(
 		update.Manifest{Version: "0.0.7"},
@@ -35,7 +47,7 @@ func write(t *testing.T) (deployed, update.Manifest) {
 			"arm64": filepath.Join(dir, "echod-arm64"),
 			"arm":   filepath.Join(dir, "echod-arm"),
 		},
-		nil,
+		own,
 		out,
 	)
 	if err != nil {
@@ -106,6 +118,13 @@ func TestEverySupportedBoardGetsABuild(t *testing.T) {
 			t.Errorf("%s is installable but the manifest carries no build for it", b.Codename)
 			continue
 		}
+		if b.OwnBuild {
+			want := "https://example/download/0.0.7/echod-" + b.Codename + "-arm"
+			if got := builds["arm"].URL; got != want || len(builds) != 1 {
+				t.Errorf("%s is offered %+v, want only its own %s", b.Codename, builds, want)
+			}
+			continue
+		}
 		for _, arch := range []string{"arm64", "arm"} {
 			if _, err := now.For(b.Codename, arch); err != nil {
 				t.Errorf("%s/%s: %v", b.Codename, arch, err)
@@ -133,5 +152,28 @@ func TestABoardWithNoBuildOfItsOwnNamesTheSharedFile(t *testing.T) {
 		if got != shared {
 			t.Errorf("%s: biscuit is offered %+v, want the shared %+v", arch, got, shared)
 		}
+	}
+}
+
+func TestABoardIsNeverGivenTheSharedBuildForItsOwn(t *testing.T) {
+	dir := t.TempDir()
+	shared := filepath.Join(dir, "echod-arm64")
+	if err := os.WriteFile(shared, []byte("shared"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	out := filepath.Join(dir, "manifest.json")
+	err := run(
+		update.Manifest{Version: "0.0.7"},
+		"https://example/download/0.0.7",
+		map[string]string{"arm64": shared},
+		nil,
+		out,
+	)
+	if err == nil {
+		t.Error("wrote a manifest with no build for the boards that need their own")
+	}
+	if _, err := os.Stat(out); !os.IsNotExist(err) {
+		t.Errorf("a refused manifest was left behind: %v", err)
 	}
 }

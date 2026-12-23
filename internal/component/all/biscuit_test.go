@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/ygelfand/echolocal/internal/component"
+	"github.com/ygelfand/echolocal/internal/hardware/speaker"
 )
 
 var registered = []string{
@@ -203,6 +204,14 @@ func TestEveryComponentStillRegisters(t *testing.T) {
 		got = append(got, objectID(e))
 	}
 	slices.Sort(got)
+
+	registered := slices.Clone(registered)
+	if _, _, ok := speaker.GainRange(); !ok {
+		registered = slices.DeleteFunc(
+			registered,
+			func(id string) bool { return id == "speaker_gain" },
+		)
+	}
 
 	if !slices.Equal(got, registered) {
 		t.Errorf("registered entities changed\n got: %s\nwant: %s",

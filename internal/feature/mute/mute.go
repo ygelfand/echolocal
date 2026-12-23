@@ -44,6 +44,7 @@ type Mute struct {
 	brightness *esphome.Select
 	sound      *setting.Controls[config.Microphone]
 	line       privacy.Mute
+	changing   sync.Mutex
 	led        privacy.LED
 
 	ring  *esphome.Select
@@ -116,9 +117,11 @@ func build() *Mute {
 			component.RingGroup,
 			component.Picked{Name: "muted", Select: m.ring},
 		),
-		component.Rows("microphone", component.MuteGroup,
-			component.Picked{Name: "mute_led", Select: m.brightness}),
 	)
+	if component.Board().Has(board.MuteLight) {
+		component.Settings.Add(component.Rows("microphone", component.MuteGroup,
+			component.Picked{Name: "mute_led", Select: m.brightness}))
+	}
 
 	var err error
 	if m.line, err = privacy.Microphone(); err != nil {
@@ -131,13 +134,17 @@ func build() *Mute {
 	}
 
 	buttons.Get().Events.Listen(m.pressed)
+	buttons.Get().Muted.Listen(func(struct{}) { m.reported() })
 	return m
 }
 
 func (m *Mute) Name() string { return "microphone mute" }
 
 func (m *Mute) Entities() []esphome.Entity {
-	ents := append([]esphome.Entity{m.sw, m.brightness}, m.sound.Entities()...)
+	ents := append([]esphome.Entity{m.sw}, m.sound.Entities()...)
+	if component.Board().Has(board.MuteLight) {
+		ents = append(ents, m.brightness)
+	}
 	if component.Board().Has(board.Ring) {
 		ents = append(ents, m.ring)
 	}
@@ -168,6 +175,9 @@ func (m *Mute) Restore(c config.Config) {
 	m.settled(false)
 	slog.Info("restored", "what", "microphone mute", "muted", m.sw.Get(), "asked", want)
 
+	if m.led == nil {
+		return
+	}
 	m.applyBrightness(c.Microphone.LEDBright)
 	slog.Info("restored", "what", m.brightness.ObjectID, "using", label(c.Microphone.LEDBright))
 }
@@ -176,6 +186,9 @@ func (m *Mute) Set(muted bool) {
 	if m.line == nil {
 		return
 	}
+	m.changing.Lock()
+	defer m.changing.Unlock()
+
 	if err := m.line.Set(muted); err != nil {
 		slog.Error("setting mute failed", "muted", muted, "err", err)
 		m.settled(false)
@@ -193,6 +206,20 @@ func (m *Mute) Toggle() {
 			slog.Error("toggling mute failed", "err", err)
 			return
 		}
+	}
+	m.settled(true)
+}
+
+// reported takes up a change the driver made. It reports the ones Set asked for too, which are already in the switch.
+func (m *Mute) reported() {
+	if m.line == nil {
+		return
+	}
+	m.changing.Lock()
+	defer m.changing.Unlock()
+
+	if muted, err := m.line.Get(); err == nil && muted == m.sw.Get() {
+		return
 	}
 	m.settled(true)
 }

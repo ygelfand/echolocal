@@ -1,6 +1,7 @@
 package installer
 
 import (
+	"cmp"
 	"fmt"
 	"strings"
 
@@ -16,13 +17,18 @@ IPTABLES=/system/bin/iptables
 $IPTABLES -A INPUT -i wlan0 -p tcp --dport %d -j ACCEPT
 `, layout.Port)
 
+func (r *run) firewallHook() string {
+	return cmp.Or(r.board().FirewallHook, layout.FirewallHook)
+}
+
 func installFirewallHook(r *run) (string, bool, error) {
-	existing, err := r.d.Exists(layout.FirewallHook)
+	path := r.firewallHook()
+	existing, err := r.d.Exists(path)
 	if err != nil {
 		return "", false, err
 	}
 	if existing {
-		current, err := r.d.ReadFile(layout.FirewallHook)
+		current, err := r.d.ReadFile(path)
 		if err != nil {
 			return "", false, err
 		}
@@ -33,20 +39,20 @@ func installFirewallHook(r *run) (string, bool, error) {
 			return "already installed", true, nil
 		}
 		if !strings.Contains(string(current), "EchoLocal") {
-			return "", false, fmt.Errorf("%s exists and is not ours", layout.FirewallHook)
+			return "", false, fmt.Errorf("%s exists and is not ours", path)
 		}
 	}
 
-	if err := r.d.WriteFile(layout.FirewallHook, []byte(firewallHook), 0o755); err != nil {
+	if err := r.d.WriteFile(path, []byte(firewallHook), 0o755); err != nil {
 		return "", false, err
 	}
-	if err := r.d.Chcon(layout.OurLabel, layout.FirewallHook); err != nil {
+	if err := r.d.Chcon(layout.OurLabel, path); err != nil {
 		return "", false, err
 	}
 	if err := applyFirewallRule(r.d); err != nil {
 		return "", false, err
 	}
-	return fmt.Sprintf("tcp/%d open via %s", layout.Port, layout.FirewallHook), false, nil
+	return fmt.Sprintf("tcp/%d open via %s", layout.Port, path), false, nil
 }
 
 func applyFirewallRule(d *adb.Device) error {

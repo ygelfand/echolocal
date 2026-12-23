@@ -1,8 +1,13 @@
-//go:build !board_athena
+//go:build !board_athena && !board_donut
 
 package mic
 
 import "github.com/ygelfand/libcountertop/pkg/audio/alsa"
+
+const (
+	period  = FrameSamples
+	periods = 8
+)
 
 func openCapture() (stream, error) {
 	return alsa.Open(Card, CaptureDevice, alsa.Config{

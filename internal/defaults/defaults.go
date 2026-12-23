@@ -34,6 +34,13 @@ var biscuit = Set{
 	VisualizerLift: 10,
 }
 
+// The vendor's own gain on donut is 12 dB.
+func donut() Set {
+	s := biscuit
+	s.MicGain = 12
+	return s
+}
+
 func show5() Set {
 	s := biscuit
 	s.VisualizerLift = 0
@@ -43,6 +50,7 @@ func show5() Set {
 var sets = map[string]Set{
 	board.Biscuit.Device:  biscuit,
 	board.Radar.Device:    biscuit,
+	board.Donut.Device:    donut(),
 	board.Checkers.Device: show5(),
 	board.Cronos.Device:   show5(),
 	board.Crown.Device:    show5(),

@@ -31,9 +31,6 @@ const (
 	Bits = 24
 
 	Card = 0
-
-	period  = FrameSamples
-	periods = 8
 )
 
 const Refs = Channels - Mics

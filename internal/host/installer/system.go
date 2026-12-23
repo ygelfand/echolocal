@@ -2,6 +2,7 @@ package installer
 
 import (
 	"bytes"
+	"crypto/md5"
 	"encoding/hex"
 	"fmt"
 	"log/slog"
@@ -25,7 +26,7 @@ func (r *run) patchInitRC(at string, edits ...rcEdit) (int, error) {
 
 	var count int
 	for _, path := range found {
-		rc, err := r.d.ReadFile(path)
+		rc, err := r.read(path)
 		if err != nil {
 			return count, err
 		}
@@ -102,7 +103,7 @@ const (
 func (r *run) permissiveAtBoot(at string) (string, error) {
 	path := at + "/" + r.system().Policy
 
-	policy, err := r.d.ReadFile(path)
+	policy, err := r.read(path)
 	if err != nil {
 		return "", err
 	}
@@ -131,7 +132,7 @@ func (r *run) enforceOff(at string) (string, error) {
 	}
 
 	for _, path := range found {
-		rc, err := r.d.ReadFile(path)
+		rc, err := r.read(path)
 		if err != nil {
 			return "", err
 		}
@@ -141,7 +142,7 @@ func (r *run) enforceOff(at string) (string, error) {
 	}
 
 	path := at + "/init.rc"
-	rc, err := r.d.ReadFile(path)
+	rc, err := r.read(path)
 	if err != nil {
 		return "", err
 	}
@@ -369,8 +370,38 @@ func (r *run) writeInPlace(path string, data []byte) error {
 	}
 	defer func() { _, _ = r.d.Shell("rm -f " + staged) }()
 
-	_, err := r.d.Shell(fmt.Sprintf("cat %s > %s", staged, path))
-	return err
+	if err := r.holds(staged, data); err != nil {
+		return err
+	}
+	if _, err := r.d.Shell(fmt.Sprintf("cat %s > %s", staged, path)); err != nil {
+		return err
+	}
+	return r.holds(path, data)
+}
+
+// A connection that stalls can end a transfer early without an error, and half an init.rc does not boot.
+func (r *run) read(path string) ([]byte, error) {
+	data, err := r.d.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return data, r.holds(path, data)
+}
+
+func (r *run) holds(path string, data []byte) error {
+	out, err := r.d.Shell("md5sum " + path)
+	if err != nil {
+		return err
+	}
+	return sumMatches(path, out, data)
+}
+
+func sumMatches(path, out string, data []byte) error {
+	got, _, _ := strings.Cut(strings.TrimSpace(out), " ")
+	if want := fmt.Sprintf("%x", md5.Sum(data)); got != want {
+		return fmt.Errorf("%s hashes to %q on the device and %s here", path, got, want)
+	}
+	return nil
 }
 
 func (r *run) stopServices() ([]string, error) {
@@ -485,7 +516,7 @@ func (r *run) mountSystem() (string, error) {
 func (r *run) neuterOTA(at string) error {
 	path := at + "/system/build.prop"
 
-	current, err := r.d.ReadFile(path)
+	current, err := r.read(path)
 	if err != nil {
 		return err
 	}
@@ -534,7 +565,7 @@ func (r *run) setProps(at string, layout sysimg.Layout) (string, error) {
 	}
 	path := at + "/" + layout.PropsPath
 
-	current, err := r.d.ReadFile(path)
+	current, err := r.read(path)
 	if err != nil {
 		return "", err
 	}

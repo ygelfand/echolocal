@@ -32,8 +32,16 @@ func TestTheShowsStartTheVisualsUnlifted(t *testing.T) {
 }
 
 func TestAnUnmeasuredBoardBorrowsBiscuits(t *testing.T) {
-	if got := For(board.Donut); got != For(board.Biscuit) {
-		t.Errorf("donut starts from %+v, want biscuit's %+v", got, For(board.Biscuit))
+	if got := For(board.Board{Codename: "unmeasured"}); got != For(board.Biscuit) {
+		t.Errorf("an unmeasured board starts from %+v, want biscuit's %+v", got, For(board.Biscuit))
+	}
+}
+
+func TestDonutStartsAtTheVendorsMicrophoneGain(t *testing.T) {
+	want := For(board.Biscuit)
+	want.MicGain = 12
+	if got := For(board.Donut); got != want {
+		t.Errorf("donut starts from %+v, want %+v", got, want)
 	}
 }
 

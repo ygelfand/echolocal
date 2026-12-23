@@ -269,7 +269,45 @@ func bootRecovery(r *run) (string, bool, error) {
 			"recovery is not running adbd as root: this needs TWRP installed as the recovery partition; rebooting back to Android",
 		)
 	}
+	if r.board().RecoveryAIO {
+		if err := r.dropAIO(); err != nil {
+			return "", false, fmt.Errorf("moving recovery's adbd off asynchronous USB: %w", err)
+		}
+	}
 	return "root recovery", false, nil
+}
+
+const aioCompat = "sys.usb.ffs.aio_compat"
+
+// adbd reads the property as it starts. The restart waits for this shell to answer, and Shell appends to the command,
+// which a bare & does not allow.
+const syncADBD = "setprop " + aioCompat +
+	" 1; { (sleep 1; setprop ctl.restart adbd) </dev/null >/dev/null 2>&1 & }"
+
+func (r *run) dropAIO() error {
+	if on, err := r.d.Getprop(aioCompat); err != nil || on == "1" {
+		return err
+	}
+	was, err := r.d.Shell("pidof adbd")
+	if err != nil {
+		return err
+	}
+	if _, err := r.d.Shell(syncADBD); err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(r.ctx, recoveryTimeout)
+	defer cancel()
+
+	for {
+		time.Sleep(2 * time.Second)
+		if err := r.d.Wait(ctx, adb.StateRecovery); err != nil {
+			return err
+		}
+		if now, err := r.d.Shell("pidof adbd"); err == nil && now != was {
+			return nil
+		}
+	}
 }
 
 func checkPartition(r *run) (string, bool, error) {

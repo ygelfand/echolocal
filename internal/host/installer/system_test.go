@@ -40,3 +40,22 @@ func TestSetProp(t *testing.T) {
 		}
 	}
 }
+
+func TestACutShortTransferIsRefused(t *testing.T) {
+	const line = "ce114e4501d2f4e2dcea3e17b546f339  /init.rc\n"
+
+	if err := sumMatches("/init.rc", line, []byte("This is a test")); err != nil {
+		t.Errorf("a whole file is refused: %v", err)
+	}
+	for name, tc := range map[string]struct {
+		out  string
+		data string
+	}{
+		"half the file": {line, "This is"},
+		"no answer":     {"", "This is a test"},
+	} {
+		if err := sumMatches("/init.rc", tc.out, []byte(tc.data)); err == nil {
+			t.Errorf("%s is accepted", name)
+		}
+	}
+}
