@@ -134,6 +134,7 @@ func build() *Mute {
 	}
 
 	buttons.Get().Events.Listen(m.pressed)
+	buttons.Get().Muted.Listen(func(struct{}) { m.reported() })
 	return m
 }
 
@@ -166,9 +167,6 @@ func (m *Mute) Restore(c config.Config) {
 	}
 
 	component.RestoreEffect(m.ring, c.Ring.Muted, nil, config.Set().Ring().Muted)
-
-	m.changing.Lock()
-	defer m.changing.Unlock()
 
 	want := c.Microphone.Muted
 	if err := m.line.Set(want); err != nil {
@@ -203,16 +201,24 @@ func (m *Mute) Toggle() {
 	if m.line == nil {
 		return
 	}
+	if !m.line.HardwareToggles() {
+		if _, err := m.line.Toggle(); err != nil {
+			slog.Error("toggling mute failed", "err", err)
+			return
+		}
+	}
+	m.settled(true)
+}
+
+// reported takes up a change the driver made. It reports the ones Set asked for too, which are already in the switch.
+func (m *Mute) reported() {
+	if m.line == nil {
+		return
+	}
 	m.changing.Lock()
 	defer m.changing.Unlock()
 
-	if m.line.HardwareToggles() {
-		// donut's driver also sends a press of its own when software cuts, and that changes nothing.
-		if !m.await(m.sw.Get()) {
-			return
-		}
-	} else if _, err := m.line.Toggle(); err != nil {
-		slog.Error("toggling mute failed", "err", err)
+	if muted, err := m.line.Get(); err == nil && muted == m.sw.Get() {
 		return
 	}
 	m.settled(true)
@@ -262,14 +268,13 @@ func (m *Mute) settled(asked bool) {
 
 const pollInterval = 25 * time.Millisecond
 
-func (m *Mute) await(from bool) (changed bool) {
+func (m *Mute) await(from bool) {
 	for waited := time.Duration(0); waited < m.line.Lag(); waited += pollInterval {
 		if is, err := m.line.Get(); err != nil || is != from {
-			return true
+			return
 		}
 		time.Sleep(pollInterval)
 	}
-	return false
 }
 
 func (m *Mute) show(name string) {

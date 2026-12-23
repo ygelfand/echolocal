@@ -4,8 +4,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"github.com/ygelfand/echolocal/internal/hardware/buttons"
 )
 
 type gated struct {
@@ -30,9 +28,7 @@ func (g *gated) Set(cut bool) error {
 	g.mu.Lock()
 	g.cut = cut
 	g.mu.Unlock()
-	if g.onWrite != nil {
-		g.onWrite()
-	}
+	g.onWrite()
 	return nil
 }
 
@@ -40,7 +36,7 @@ func (g *gated) Toggle() (bool, error) { panic("the hardware toggles this one") 
 func (*gated) HardwareToggles() bool   { return true }
 func (*gated) Lag() time.Duration      { return 60 * time.Millisecond }
 
-func TestAPressIsReportedOnlyWhenItChangedTheMicrophones(t *testing.T) {
+func TestAReportOfOurOwnMuteChangesNothing(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 
 	line := &gated{}
@@ -50,12 +46,10 @@ func TestAPressIsReportedOnlyWhenItChangedTheMicrophones(t *testing.T) {
 
 	var got []bool
 	m.Changed.Listen(func(muted bool) { got = append(got, muted) })
-	press := func() { m.pressed(buttons.Event{Name: buttons.Mute, Kind: buttons.Tap}) }
 
 	var echo sync.WaitGroup
 	line.onWrite = func() {
-		echo.Add(1)
-		go func() { defer echo.Done(); press() }()
+		echo.Go(m.reported)
 		time.Sleep(10 * time.Millisecond)
 	}
 	m.Set(true)
@@ -65,10 +59,10 @@ func TestAPressIsReportedOnlyWhenItChangedTheMicrophones(t *testing.T) {
 	}
 
 	line.flip()
-	press()
+	m.reported()
 	line.flip()
-	press()
+	m.reported()
 	if len(got) != 3 || got[1] || !got[2] {
-		t.Fatalf("then two presses reported %v, want an unmute and a mute", got[1:])
+		t.Fatalf("then two button presses reported %v, want an unmute and a mute", got[1:])
 	}
 }

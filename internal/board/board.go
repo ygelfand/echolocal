@@ -79,8 +79,8 @@ type Board struct {
 
 	MuteDir string
 
-	// MuteInstant is a mute button whose driver sends the release right behind the press, however long it is held.
-	MuteInstant bool
+	// MuteReports is a driver whose KEY_MUTE says the microphones were cut or released, by the button or by software.
+	MuteReports bool
 
 	// DHCPAborts is a dhcpcd that dies when it is sent a hostname, taking the lease with it.
 	DHCPAborts bool

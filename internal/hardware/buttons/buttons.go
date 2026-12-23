@@ -34,8 +34,6 @@ const (
 // cronos's driver sends KEY_POWER down and up 40µs apart about a second after each cut; real presses measured 90-230ms.
 const instant = time.Millisecond
 
-func spurious(b board.Board, held time.Duration) bool { return held < instant && !b.MuteInstant }
-
 var codes = map[uint16]Name{
 	113: Mute,
 	114: VolumeDown,
@@ -97,6 +95,9 @@ type Controller struct {
 	Events hook.Hook[Event]
 
 	Shutter hook.Hook[bool]
+
+	// Muted fires when a board with MuteReports has cut or released the microphones.
+	Muted hook.Hook[struct{}]
 
 	mu      sync.Mutex
 	takers  []func(Event) bool
@@ -319,6 +320,12 @@ func (c *Controller) key(e input.Event, down map[uint16]*held) {
 	if !ok {
 		return
 	}
+	if name == Mute && component.Board().MuteReports {
+		if e.Value == 1 {
+			c.Muted.Emit(struct{}{})
+		}
+		return
+	}
 
 	switch e.Value {
 	case 1:
@@ -331,7 +338,7 @@ func (c *Controller) key(e input.Event, down map[uint16]*held) {
 			return
 		}
 		delete(down, e.Code)
-		if name == Mute && spurious(component.Board(), e.At()-h.at) {
+		if name == Mute && e.At()-h.at < instant {
 			name = Power
 		}
 		c.released(name, h)
