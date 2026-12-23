@@ -19,11 +19,7 @@ var (
 		return gemini.NewCatalog(layout.GeminiDir, func() bool { return config.Get().Wake.Gemini })
 	})
 	get = sync.OnceValue(func() *sharedwake.Library {
-		if downloads() {
-			return sharedwake.NewLibrary(layout.ModelDir, catalog(), google())
-		}
-		link("/", layout.PryonDir)
-		return sharedwake.NewLibrary(layout.ModelDir, present{catalog()}, google())
+		return sharedwake.NewLibrary(layout.ModelDir, catalog(), google())
 	})
 )
 
