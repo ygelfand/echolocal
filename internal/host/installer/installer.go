@@ -197,6 +197,9 @@ func installBinary(r *run) (string, bool, error) {
 	if err := r.d.WriteFile(layout.Binary, r.cfg.Echod, 0o755); err != nil {
 		return "", false, err
 	}
+	if err := r.holds(layout.Binary, r.cfg.Echod); err != nil {
+		return "", false, err
+	}
 	label, err := r.d.Label(layout.Binary)
 	if err != nil {
 		return "", false, err

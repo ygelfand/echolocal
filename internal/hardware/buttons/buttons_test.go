@@ -5,6 +5,9 @@ import (
 	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/input"
+
+	"github.com/ygelfand/echolocal/internal/board"
+	"github.com/ygelfand/echolocal/internal/component"
 )
 
 func press(c *Controller, down map[uint16]*held, code uint16, at, until uint64) {
@@ -32,6 +35,23 @@ func TestAnInstantMutePressIsPower(t *testing.T) {
 		if got[i] != want[i] {
 			t.Errorf("event %d is %v, want %v", i, got[i], want[i])
 		}
+	}
+}
+
+func TestAReportedMuteIsNoButton(t *testing.T) {
+	was := component.Board()
+	component.Default().Use(board.Donut)
+	t.Cleanup(func() { component.Default().Use(was) })
+
+	c := &Controller{}
+	var reports int
+	c.Muted.Listen(func(struct{}) { reports++ })
+	c.Events.Listen(func(e Event) { t.Errorf("a button event came of it: %v", e) })
+
+	press(c, map[uint16]*held{}, 113, 2_560_950_087, 2_560_950_127)
+
+	if reports != 1 {
+		t.Errorf("got %d reports, want 1", reports)
 	}
 }
 

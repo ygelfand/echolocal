@@ -14,6 +14,7 @@ import (
 var profiles = map[string]Profile{
 	board.Biscuit.Device:  biscuit,
 	board.Checkers.Device: checkers,
+	board.Donut.Device:    donut,
 	board.Cronos.Device:   cronos,
 	board.Crown.Device:    crown,
 	board.Athena.Device:   athena,

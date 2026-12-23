@@ -3,6 +3,7 @@ package profile
 import (
 	"testing"
 
+	"github.com/ygelfand/echolocal/internal/board"
 	"github.com/ygelfand/echolocal/internal/host/assets"
 	"github.com/ygelfand/echolocal/internal/host/sysimg"
 )
@@ -83,5 +84,20 @@ func TestEveryPatchAProfileWritesIsTheOneItsHashNames(t *testing.T) {
 				t.Errorf("%s: %v", device, err)
 			}
 		}
+	}
+}
+
+// donut's unlock flashes a boot image of its own.
+func TestDonutKeepsItsBootImage(t *testing.T) {
+	p, err := For(board.Donut.Device)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Boot.SHA256 != "" || p.System.Empty() {
+		t.Errorf(
+			"donut writes boot image %q and leaves its system alone: %t",
+			p.Boot.SHA256,
+			p.System.Empty(),
+		)
 	}
 }

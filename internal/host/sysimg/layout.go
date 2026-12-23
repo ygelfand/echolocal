@@ -67,6 +67,12 @@ var Radar = Layout{
 	},
 }
 
+// Donut's unlock patches both boot images for root adb and turns verity off, so only the root filesystem is left. Its
+// own build number is higher than OTAValue, so the disabled updaters are what keep an OTA away.
+var Donut = Layout{
+	Policy: "sepolicy",
+}
+
 // Checkers and Cronos keep their root filesystem in the boot ramdisk.
 var (
 	Checkers = Layout{

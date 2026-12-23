@@ -25,6 +25,8 @@ type kctl struct {
 }
 
 type sequences struct {
+	// before is written ahead of opening playback, for a driver that refuses a device with no route.
+	before  []kctl
 	init    []kctl
 	on, off []kctl
 	path    map[Output][]kctl

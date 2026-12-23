@@ -96,6 +96,9 @@ type Controller struct {
 
 	Shutter hook.Hook[bool]
 
+	// Muted fires when a board with MuteReports has cut or released the microphones.
+	Muted hook.Hook[struct{}]
+
 	mu      sync.Mutex
 	takers  []func(Event) bool
 	devices []*input.Device
@@ -315,6 +318,12 @@ func (c *Controller) watch(ctx context.Context, d *input.Device) error {
 func (c *Controller) key(e input.Event, down map[uint16]*held) {
 	name, ok := keyFor(e.Code)
 	if !ok {
+		return
+	}
+	if name == Mute && component.Board().MuteReports {
+		if e.Value == 1 {
+			c.Muted.Emit(struct{}{})
+		}
 		return
 	}
 

@@ -59,6 +59,7 @@ func TestOnlyBoardsWithADeviceCanMatch(t *testing.T) {
 		"athena":   "athena",
 		"rook":     "rook",
 		"radar":    "radar_puffin",
+		"donut":    "donut_puffin",
 	}
 
 	for _, b := range All {
@@ -106,6 +107,7 @@ func TestUnsupportedBoardsClaimNothing(t *testing.T) {
 	supported := map[string]bool{
 		Biscuit.Device: true, Checkers.Device: true, Cronos.Device: true,
 		Crown.Device: true, Athena.Device: true, Rook.Device: true, Radar.Device: true,
+		Donut.Device: true,
 	}
 
 	for _, b := range All {

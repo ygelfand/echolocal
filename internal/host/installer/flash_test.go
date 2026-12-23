@@ -1,6 +1,8 @@
 package installer
 
 import (
+	"errors"
+	"os/exec"
 	"strings"
 	"testing"
 
@@ -84,5 +86,15 @@ func TestCheckImageRefusesAnEmptyOne(t *testing.T) {
 			skip,
 			err,
 		)
+	}
+}
+
+func TestRestartingADBDLeavesRoomForAnExitStatus(t *testing.T) {
+	out, err := exec.Command("sh", "-n", "-c", syncADBD+"; echo $?").CombinedOutput()
+	if errors.Is(err, exec.ErrNotFound) {
+		t.Skip("no sh here")
+	}
+	if err != nil {
+		t.Errorf("%v: %s", err, out)
 	}
 }
