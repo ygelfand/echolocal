@@ -1,7 +1,6 @@
 package update
 
 import (
-	"fmt"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -12,61 +11,50 @@ import (
 
 // Amazon's animation scripts run a ledctrl that waits forever on a binder service echod lacks.
 
-var Rollback = fmt.Sprintf(`#!/system/bin/sh
-# Installed by EchoLocal, replacing a ledctrl call that waits forever on a binder service echod does
-# not publish. echod drives the ring instead.
-#
-# It also puts back the binary an update replaced. echod renames %[1]s away once it has run long enough
-# to be believed, so finding one here means a boot happened while an update was still on trial.
-PREV=
-if [ -f %[1]s ]; then
-    PREV=%[1]s
-elif [ -f %[5]s ]; then
-    PREV=%[5]s
-fi
-if [ -n "$PREV" ]; then
-    WAS=$(cat %[3]s 2>/dev/null)
-    log -t echolocal "rolling back to the previous echod: an update did not settle (${WAS:-unknown})"
-    mount -o remount,rw /system
-    cat "$PREV" > %[2]s && rm -f "$PREV"
-    mount -o remount,ro /system
-    rm -f %[3]s
-    setprop %[4]s "${WAS:-1}"
-fi
-exit 0
-`, layout.PrevBinary, layout.Binary, layout.UpdatingPath, layout.RolledBackProp, layout.SystemPrevBinary)
-
 var Stub = `#!/system/bin/sh
 # Installed by EchoLocal, replacing a ledctrl call that waits forever on a binder service echod does
 # not publish. echod drives the ring instead.
 exit 0
 `
 
-// The other hook fires on amazon.headless.BOOT_COMPLETED, about a minute into the boot.
 var hooks = func() []string { return board.Detect().BootHooks }
 
-func Script(path string) string {
-	if h := hooks(); len(h) > 0 && path == h[0] {
-		return Rollback
-	}
-	return Stub
+// A File is one the boot reads or runs before echod.
+type File struct {
+	Path    string
+	Content string
+	Mode    os.FileMode
 }
 
+// BootFiles are the ones a board with these hooks needs.
+func BootFiles(hooks []string) []File {
+	if len(hooks) == 0 {
+		return nil
+	}
+	files := make([]File, 0, len(hooks)+1)
+	for _, path := range hooks {
+		files = append(files, File{Path: path, Content: Stub, Mode: 0o755})
+	}
+	// init skips an rc file that its group or others can write.
+	return append(files, File{Path: rollbackPath, Content: rollbackRC, Mode: 0o644})
+}
+
+var rollbackPath = layout.RollbackRC
+
 func Ensure() {
-	var stale []string
-	for _, path := range hooks() {
-		want := Script(path)
-		if have, err := os.ReadFile(path); err == nil && string(have) == want {
+	var stale []File
+	for _, f := range BootFiles(hooks()) {
+		if have, err := os.ReadFile(f.Path); err == nil && string(have) == f.Content {
 			continue
 		}
-		stale = append(stale, path)
+		stale = append(stale, f)
 	}
 	if len(stale) == 0 {
 		return
 	}
 
 	if err := writable(true); err != nil {
-		slog.Error("remounting to update the boot hooks failed", "err", err)
+		slog.Error("remounting to update the boot files failed", "err", err)
 		return
 	}
 	defer func() {
@@ -75,21 +63,21 @@ func Ensure() {
 		}
 	}()
 
-	for _, path := range stale {
-		if err := write(path, Script(path)); err != nil {
-			slog.Error("updating a boot hook failed", "path", path, "err", err)
+	for _, f := range stale {
+		if err := write(f); err != nil {
+			slog.Error("updating a boot file failed", "path", f.Path, "err", err)
 			continue
 		}
-		slog.Info("boot hook updated", "path", path)
+		slog.Info("boot file updated", "path", f.Path)
 	}
 }
 
-func write(path, content string) error {
-	if err := os.WriteFile(path, []byte(content), 0o755); err != nil {
+func write(f File) error {
+	if err := os.WriteFile(f.Path, []byte(f.Content), f.Mode); err != nil {
 		return err
 	}
-	if out, err := exec.Command("chcon", layout.OurLabel, path).CombinedOutput(); err != nil {
-		slog.Warn("labelling a boot hook failed", "path", path, "err", err, "output", string(out))
+	if out, err := exec.Command("chcon", layout.OurLabel, f.Path).CombinedOutput(); err != nil {
+		slog.Warn("labelling a boot file failed", "path", f.Path, "err", err, "output", string(out))
 	}
 	return nil
 }

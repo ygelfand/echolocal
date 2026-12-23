@@ -97,7 +97,7 @@ func download(ctx context.Context, b Binary, to string, progress func(float32)) 
 }
 
 func swap(staged, version string) error {
-	if err := os.WriteFile(layout.UpdatingPath, []byte(version), 0o644); err != nil {
+	if err := os.WriteFile(updating, []byte(version), 0o644); err != nil {
 		slog.Error("recording the version being installed failed", "err", err)
 	}
 

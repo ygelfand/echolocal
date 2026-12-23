@@ -13,6 +13,8 @@ var (
 	prev = layout.PrevBinary
 	old  = layout.OldBinary
 
+	updating = layout.UpdatingPath
+
 	binary     = layout.Binary
 	aside      = layout.AsideBinary
 	systemOld  = layout.SystemOldBinary

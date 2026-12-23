@@ -34,6 +34,7 @@ const (
 	Service        = "echod"
 	SurfaceService = "echolocal_sf"
 	InitRC         = "/system/etc/init/echolocal.rc"
+	RollbackRC     = "/system/etc/init/echolocal-rollback.rc"
 
 	CameraService       = "echolocal_cam"
 	CameraServerService = "cameraserver"

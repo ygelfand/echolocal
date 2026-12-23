@@ -10,19 +10,19 @@ import (
 // ledctrl blocks in getService for the LedController binder service echod does not publish.
 
 func disableBootAnimation(r *run) (string, bool, error) {
-	hooks := r.board().BootHooks
-	if len(hooks) == 0 {
+	files := update.BootFiles(r.board().BootHooks)
+	if len(files) == 0 {
 		return "no boot hooks on this board", true, nil
 	}
 
 	var done []string
-	for _, path := range hooks {
-		replaced, err := stubScript(r, path)
+	for _, f := range files {
+		replaced, err := writeBootFile(r, f)
 		if err != nil {
 			return "", false, err
 		}
 		if replaced {
-			done = append(done, path)
+			done = append(done, f.Path)
 		}
 	}
 	if len(done) == 0 {
@@ -33,16 +33,14 @@ func disableBootAnimation(r *run) (string, bool, error) {
 	return strings.Join(done, ", "), false, nil
 }
 
-func stubScript(r *run, path string) (bool, error) {
-	want := update.Script(path)
-
-	current, err := r.d.ReadFile(path)
-	if err == nil && string(current) == want {
+func writeBootFile(r *run, f update.File) (bool, error) {
+	current, err := r.d.ReadFile(f.Path)
+	if err == nil && string(current) == f.Content {
 		return false, nil
 	}
 
-	if err := r.d.WriteFile(path, []byte(want), 0o755); err != nil {
+	if err := r.d.WriteFile(f.Path, []byte(f.Content), f.Mode); err != nil {
 		return false, err
 	}
-	return true, r.d.Chcon(layout.OurLabel, path)
+	return true, r.d.Chcon(layout.OurLabel, f.Path)
 }
