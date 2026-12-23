@@ -53,6 +53,7 @@ var (
 	JellyfinSection        = sections.Jellyfin
 	TwitchSection          = sections.Twitch
 	IPTVSection            = sections.IPTV
+	StremioSection         = sections.Stremio
 
 	LiftSection = storage.Bind(
 		func() *storage.Store[Config] { return store().Store },

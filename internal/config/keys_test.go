@@ -70,6 +70,7 @@ func TestSavedKeysKeepTheirLayout(t *testing.T) {
 		"wake",
 		"weather",
 		"speaker",
+		"stremio",
 		"ring",
 		"calendar",
 		"radio",

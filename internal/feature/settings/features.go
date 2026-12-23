@@ -9,6 +9,7 @@ import (
 	sharedrecipes "github.com/ygelfand/libcountertop/pkg/display/recipes"
 	sharedsettings "github.com/ygelfand/libcountertop/pkg/display/settings"
 	sharedshell "github.com/ygelfand/libcountertop/pkg/display/shell"
+	"github.com/ygelfand/libcountertop/pkg/display/stremioapp"
 	"github.com/ygelfand/libcountertop/pkg/display/twitchapp"
 	"github.com/ygelfand/libcountertop/pkg/say"
 
@@ -23,6 +24,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/recipes"
 	"github.com/ygelfand/echolocal/internal/feature/sendspin"
 	"github.com/ygelfand/echolocal/internal/feature/shell"
+	"github.com/ygelfand/echolocal/internal/feature/stremio"
 	"github.com/ygelfand/echolocal/internal/feature/twitch"
 )
 
@@ -77,6 +79,12 @@ func featuresPage() *sharedshell.Page {
 				Key: "features.jellyfin",
 				Page: func() sharedshell.View {
 					return jellyfinapp.SettingsPage(jellyfin.Get(), shell.Get())
+				},
+			},
+			{
+				Key: "features.stremio",
+				Page: func() sharedshell.View {
+					return stremioapp.SettingsPage(stremio.Get(), shell.Get())
 				},
 			},
 			{
