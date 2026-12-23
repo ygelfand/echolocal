@@ -60,7 +60,7 @@ var steps = []step{
 	{"device name", installName},
 	{"encryption key", installKey},
 	{"default wake words", installModels},
-	{"selinux mode", checkMode},
+	{"selinux permissive", checkPermissive},
 	{"remount /system rw", remountRW},
 	{"stop and disable Amazon services", deAmazon},
 	{"hide Amazon packages", hidePackages},
@@ -154,13 +154,13 @@ func checkDevice(r *run) (string, bool, error) {
 	return fmt.Sprintf("%s, SDK %s, %s", model, sdk, r.d.Serial()), false, nil
 }
 
-func checkMode(r *run) (string, bool, error) {
+func checkPermissive(r *run) (string, bool, error) {
 	mode, err := r.d.Shell("getenforce")
 	if err != nil {
 		return "", false, err
 	}
-	if mode = strings.TrimSpace(mode); !strings.EqualFold(mode, wantMode(r.system())) {
-		return "", false, fmt.Errorf("selinux is %s, want %s", mode, wantMode(r.system()))
+	if mode = strings.TrimSpace(mode); !strings.EqualFold(mode, "permissive") {
+		return "", false, fmt.Errorf("selinux is %s, want permissive", mode)
 	}
 	return mode, false, nil
 }
@@ -195,6 +195,9 @@ func installBinary(r *run) (string, bool, error) {
 		return "", false, err
 	}
 	if err := r.d.WriteFile(layout.Binary, r.cfg.Echod, 0o755); err != nil {
+		return "", false, err
+	}
+	if err := r.holds(layout.Binary, r.cfg.Echod); err != nil {
 		return "", false, err
 	}
 	label, err := r.d.Label(layout.Binary)
@@ -266,13 +269,6 @@ func stopService(r *run) (string, bool, error) {
 
 // ctl.start returns before the process has run.
 func startService(r *run) (string, bool, error) {
-	// echod turns network adb off as it starts, and that may be all this install is connected by. Until init has
-	// read the new service block it would not run as root either.
-	if r.system().Running {
-		r.reboot = true
-		return "starts with the reboot", true, nil
-	}
-
 	name := r.board().ServiceName
 	before, _ := r.d.Getprop(layout.StartedProp)
 

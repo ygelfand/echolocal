@@ -59,8 +59,7 @@ func newInstallCmd() *cobra.Command {
 			"Begins by checking that the device has root, without which there is no root adbd and\n" +
 			"nothing below it can run. A device that has it is left alone; one that does not has\n" +
 			"EchoLocal's boot image written from recovery, which needs TWRP as the recovery\n" +
-			"partition. An Echo Dot 3 is patched while it runs instead, and keeps its original\n" +
-			"files in /data/local/echolocal-originals, with a restore.sh that puts them back.",
+			"partition.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out := cmd.OutOrStdout()
@@ -77,7 +76,7 @@ func newInstallCmd() *cobra.Command {
 
 			cfg := installer.Config{ZeroPSK: !genKey, Profile: p, Reflash: reflash}
 
-			state, err := installer.Probe(d, p)
+			state, err := installer.Probe(d)
 			if err != nil {
 				return err
 			}

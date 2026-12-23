@@ -62,6 +62,9 @@ type Board struct {
 
 	SignalsBoot bool
 
+	// RecoveryAIO is a recovery whose kernel panics on the asynchronous USB reads its adbd makes.
+	RecoveryAIO bool
+
 	BootHooks []string
 
 	// FirewallHook is the script the board's firewall.sh runs last; empty is layout.FirewallHook.

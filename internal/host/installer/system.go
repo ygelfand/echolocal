@@ -2,8 +2,8 @@ package installer
 
 import (
 	"bytes"
+	"crypto/md5"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
@@ -26,7 +26,7 @@ func (r *run) patchInitRC(at string, edits ...rcEdit) (int, error) {
 
 	var count int
 	for _, path := range found {
-		rc, err := r.d.ReadFile(path)
+		rc, err := r.read(path)
 		if err != nil {
 			return count, err
 		}
@@ -100,75 +100,22 @@ const (
 	initDomain = "init"
 )
 
-const enforceOffBlock = "\non early-init\n    " + enforceOff + "\n"
-
-// dropEnforceOff takes out what enforceOff appended.
-func dropEnforceOff(rc string) (string, []string) {
-	out := strings.ReplaceAll(rc, enforceOffBlock, "")
-	if out == rc {
-		return rc, nil
-	}
-	return out, []string{enforceOff}
-}
-
-// startAsSu is what an enforcing policy needs before init may start echod's service in the su domain.
-var startAsSu = sepolicy.Rule{
-	Source: initDomain, Target: "su", Class: "process",
-	Perms: []string{"transition", "siginh", "rlimitinh", "noatsecure"},
-}
-
-// patchPolicy makes the policy the board's next boot loads.
-func patchPolicy(policy []byte, enforcing bool) ([]byte, error) {
-	if !enforcing {
-		patched, err := sepolicy.Permissive(policy, initDomain)
-		if err != nil {
-			return nil, fmt.Errorf("marking %s permissive: %w", initDomain, err)
-		}
-		return patched, nil
-	}
-
-	open, err := sepolicy.IsPermissive(policy, "su")
-	if err != nil {
-		return nil, err
-	}
-	if !open {
-		return nil, errors.New("the policy confines su, so echod could not work with selinux on")
-	}
-	// An earlier install left init permissive.
-	confined, err := sepolicy.Enforced(policy, initDomain)
-	if err != nil {
-		return nil, fmt.Errorf("confining %s: %w", initDomain, err)
-	}
-	patched, err := sepolicy.Allow(confined, startAsSu)
-	if err != nil {
-		return nil, fmt.Errorf("letting init start echod: %w", err)
-	}
-	return patched, nil
-}
-
-func (r *run) policyAtBoot(at string) (string, error) {
+func (r *run) permissiveAtBoot(at string) (string, error) {
 	path := at + "/" + r.system().Policy
 
-	policy, err := r.d.ReadFile(path)
+	policy, err := r.read(path)
 	if err != nil {
 		return "", err
 	}
 
-	patched, err := patchPolicy(policy, r.system().Enforcing)
+	patched, err := sepolicy.Permissive(policy, initDomain)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("marking %s permissive: %w", initDomain, err)
 	}
 	if !bytes.Equal(policy, patched) {
 		if err := r.writeInPlace(path, patched); err != nil {
 			return "", err
 		}
-	}
-
-	if r.system().Enforcing {
-		if _, err := r.patchInitRC(at, dropEnforceOff); err != nil {
-			return "", err
-		}
-		return "sepolicy", nil
 	}
 
 	rc, err := r.enforceOff(at)
@@ -185,7 +132,7 @@ func (r *run) enforceOff(at string) (string, error) {
 	}
 
 	for _, path := range found {
-		rc, err := r.d.ReadFile(path)
+		rc, err := r.read(path)
 		if err != nil {
 			return "", err
 		}
@@ -195,12 +142,12 @@ func (r *run) enforceOff(at string) (string, error) {
 	}
 
 	path := at + "/init.rc"
-	rc, err := r.d.ReadFile(path)
+	rc, err := r.read(path)
 	if err != nil {
 		return "", err
 	}
 
-	body := strings.TrimRight(string(rc), "\n") + "\n" + enforceOffBlock
+	body := strings.TrimRight(string(rc), "\n") + "\n\non early-init\n    " + enforceOff + "\n"
 	if err := r.writeInPlace(path, []byte(body)); err != nil {
 		return "", err
 	}
@@ -276,20 +223,15 @@ func patchSystem(r *run) (string, bool, error) {
 		return "the root filesystem is in the boot image", true, nil
 	}
 
-	var at string
-	if r.system().Running {
-		defer func() { _, _ = r.d.Shell("sync") }()
-	} else {
-		var err error
-		if at, err = r.mountSystem(); err != nil {
-			return "", false, err
-		}
-		defer func() {
-			if _, err := r.d.Shell("sync; umount " + at); err != nil {
-				slog.Error("unmounting the system partition failed", "at", at, "err", err)
-			}
-		}()
+	at, err := r.mountSystem()
+	if err != nil {
+		return "", false, err
 	}
+	defer func() {
+		if _, err := r.d.Shell("sync; umount " + at); err != nil {
+			slog.Error("unmounting the system partition failed", "at", at, "err", err)
+		}
+	}()
 
 	layout := r.system()
 
@@ -357,11 +299,11 @@ func patchSystem(r *run) (string, bool, error) {
 	}
 	written = append(written, name)
 
-	policy, err := r.policyAtBoot(at)
+	permissive, err := r.permissiveAtBoot(at)
 	if err != nil {
 		return "", false, err
 	}
-	written = append(written, policy)
+	written = append(written, permissive)
 
 	adbd, err := r.patchAdbd(at)
 	if err != nil {
@@ -428,15 +370,36 @@ func (r *run) writeInPlace(path string, data []byte) error {
 	}
 	defer func() { _, _ = r.d.Shell("rm -f " + staged) }()
 
+	if err := r.holds(staged, data); err != nil {
+		return err
+	}
 	if _, err := r.d.Shell(fmt.Sprintf("cat %s > %s", staged, path)); err != nil {
 		return err
 	}
-	if !r.system().Running {
-		return nil
+	return r.holds(path, data)
+}
+
+// A connection that stalls can end a transfer early without an error, and half an init.rc does not boot.
+func (r *run) read(path string) ([]byte, error) {
+	data, err := r.d.ReadFile(path)
+	if err != nil {
+		return nil, err
 	}
-	// A running board has no recovery to hand, so a short write has to be caught before the reboot.
-	if _, err := r.d.Shell(fmt.Sprintf("sync; cmp %s %s", staged, path)); err != nil {
-		return fmt.Errorf("%s does not read back as written: %w", path, err)
+	return data, r.holds(path, data)
+}
+
+func (r *run) holds(path string, data []byte) error {
+	out, err := r.d.Shell("md5sum " + path)
+	if err != nil {
+		return err
+	}
+	return sumMatches(path, out, data)
+}
+
+func sumMatches(path, out string, data []byte) error {
+	got, _, _ := strings.Cut(strings.TrimSpace(out), " ")
+	if want := fmt.Sprintf("%x", md5.Sum(data)); got != want {
+		return fmt.Errorf("%s hashes to %q on the device and %s here", path, got, want)
 	}
 	return nil
 }
@@ -553,7 +516,7 @@ func (r *run) mountSystem() (string, error) {
 func (r *run) neuterOTA(at string) error {
 	path := at + "/system/build.prop"
 
-	current, err := r.d.ReadFile(path)
+	current, err := r.read(path)
 	if err != nil {
 		return err
 	}
@@ -602,7 +565,7 @@ func (r *run) setProps(at string, layout sysimg.Layout) (string, error) {
 	}
 	path := at + "/" + layout.PropsPath
 
-	current, err := r.d.ReadFile(path)
+	current, err := r.read(path)
 	if err != nil {
 		return "", err
 	}

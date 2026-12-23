@@ -87,17 +87,17 @@ func TestEveryPatchAProfileWritesIsTheOneItsHashNames(t *testing.T) {
 	}
 }
 
-// donut has a board and no boot image or system patches: the installer must refuse it.
+// donut's unlock flashes a boot image of its own.
 func TestDonutKeepsItsBootImage(t *testing.T) {
 	p, err := For(board.Donut.Device)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.Boot.SHA256 != "" || !p.System.Running {
+	if p.Boot.SHA256 != "" || p.System.Empty() {
 		t.Errorf(
-			"donut writes boot image %q, patched while running: %t",
+			"donut writes boot image %q and leaves its system alone: %t",
 			p.Boot.SHA256,
-			p.System.Running,
+			p.System.Empty(),
 		)
 	}
 }

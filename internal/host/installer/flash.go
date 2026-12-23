@@ -11,9 +11,6 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/host/adb"
 
 	"github.com/ygelfand/echolocal/internal/host/bootimg"
-	"github.com/ygelfand/echolocal/internal/host/profile"
-	"github.com/ygelfand/echolocal/internal/host/sepolicy"
-	"github.com/ygelfand/echolocal/internal/host/sysimg"
 )
 
 // Amazon's adbd drops privileges however ro.secure is set.
@@ -32,33 +29,27 @@ var flashSteps = []step{
 	{"check approval", checkApproval},
 	{"reboot to recovery", bootRecovery},
 	{"check target partition", checkPartition},
-	{"check it can be patched while running", checkRunning},
 	{"write the boot image", writeImage},
 	{"verify what was written", verifyImage},
 	{"disable dm-verity", disableVerity},
-	{"keep the original files", keepOriginals},
 	{"patch the root filesystem", patchSystem},
 	{"clear the saved usb config", clearUSBConfig},
 	{"reboot to android", bootAndroid},
-	{"confirm root and selinux", confirmRoot},
+	{"confirm root and permissive", confirmRoot},
 }
 
 type state struct {
-	device   string
-	build    string
-	rooted   bool
-	recovery bool
-	// selinux is whether the mode is the one the board is to run in.
-	selinux   bool
-	enforcing string
+	device     string
+	build      string
+	rooted     bool
+	recovery   bool
+	permissive bool
+	enforcing  string
 
 	slot string
-
-	// unpatched is a board patched while running whose next boot would come up in the other mode, or without echod.
-	unpatched bool
 }
 
-func (s state) ready() bool { return s.rooted && s.selinux && !s.recovery && !s.unpatched }
+func (s state) ready() bool { return s.rooted && s.permissive && !s.recovery }
 
 func (s state) String() string {
 	return fmt.Sprintf("root=%t selinux=%s", s.rooted, strings.TrimSpace(s.enforcing))
@@ -72,8 +63,8 @@ type BootState struct {
 	Partition string
 }
 
-func Probe(d *adb.Device, p profile.Profile) (BootState, error) {
-	s, err := probe(d, p.System)
+func Probe(d *adb.Device) (BootState, error) {
+	s, err := probe(d)
 	return BootState{
 		Ready:     s.ready(),
 		Summary:   s.String(),
@@ -81,7 +72,7 @@ func Probe(d *adb.Device, p profile.Profile) (BootState, error) {
 	}, err
 }
 
-func probe(d *adb.Device, system sysimg.Layout) (state, error) {
+func probe(d *adb.Device) (state, error) {
 	var s state
 	var err error
 
@@ -102,43 +93,12 @@ func probe(d *adb.Device, system sysimg.Layout) (state, error) {
 	}
 
 	s.enforcing, _ = d.Shell("getenforce")
-	s.selinux = strings.EqualFold(strings.TrimSpace(s.enforcing), "enforcing") == system.Enforcing
-
-	if system.Running && !s.recovery {
-		if s.unpatched, err = unpatched(d, system); err != nil {
-			return s, err
-		}
-	}
+	s.permissive = !strings.EqualFold(strings.TrimSpace(s.enforcing), "enforcing")
 	return s, nil
 }
 
-func unpatched(d *adb.Device, system sysimg.Layout) (bool, error) {
-	_, code, err := d.ShellCode("grep -q '" + enforceOff + "' /init.rc")
-	if err != nil {
-		return false, err
-	}
-	turnedOff := code == 0
-	if !system.Enforcing || turnedOff {
-		return turnedOff == system.Enforcing, nil
-	}
-
-	policy, err := d.ReadFile("/" + system.Policy)
-	if err != nil {
-		return false, err
-	}
-	starts, err := sepolicy.Allows(policy, startAsSu)
-	return !starts, err
-}
-
-func wantMode(system sysimg.Layout) string {
-	if system.Enforcing {
-		return "enforcing"
-	}
-	return "permissive"
-}
-
 func checkState(r *run) (string, bool, error) {
-	s, err := probe(r.d, r.system())
+	s, err := probe(r.d)
 	if err != nil {
 		return "", false, err
 	}
@@ -194,7 +154,7 @@ func checkApproval(r *run) (string, bool, error) {
 
 func (r *run) done() (string, bool) {
 	if r.state.ready() && !r.cfg.Reflash {
-		return "already root and " + wantMode(r.system()), true
+		return "already root and permissive", true
 	}
 	return "", false
 }
@@ -281,9 +241,6 @@ func bootRecovery(r *run) (string, bool, error) {
 	if detail, skip := r.done(); skip {
 		return detail, true, nil
 	}
-	if r.system().Running {
-		return "this board is patched while it runs", true, nil
-	}
 
 	if !r.state.recovery {
 		if err := r.d.Reboot(adb.StateRecovery); err != nil {
@@ -312,7 +269,45 @@ func bootRecovery(r *run) (string, bool, error) {
 			"recovery is not running adbd as root: this needs TWRP installed as the recovery partition; rebooting back to Android",
 		)
 	}
+	if r.board().RecoveryAIO {
+		if err := r.dropAIO(); err != nil {
+			return "", false, fmt.Errorf("moving recovery's adbd off asynchronous USB: %w", err)
+		}
+	}
 	return "root recovery", false, nil
+}
+
+const aioCompat = "sys.usb.ffs.aio_compat"
+
+// adbd reads the property as it starts. The restart waits for this shell to answer, and Shell appends to the command,
+// which a bare & does not allow.
+const syncADBD = "setprop " + aioCompat +
+	" 1; { (sleep 1; setprop ctl.restart adbd) </dev/null >/dev/null 2>&1 & }"
+
+func (r *run) dropAIO() error {
+	if on, err := r.d.Getprop(aioCompat); err != nil || on == "1" {
+		return err
+	}
+	was, err := r.d.Shell("pidof adbd")
+	if err != nil {
+		return err
+	}
+	if _, err := r.d.Shell(syncADBD); err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(r.ctx, recoveryTimeout)
+	defer cancel()
+
+	for {
+		time.Sleep(2 * time.Second)
+		if err := r.d.Wait(ctx, adb.StateRecovery); err != nil {
+			return err
+		}
+		if now, err := r.d.Shell("pidof adbd"); err == nil && now != was {
+			return nil
+		}
+	}
 }
 
 func checkPartition(r *run) (string, bool, error) {
@@ -425,9 +420,6 @@ func bootAndroid(r *run) (string, bool, error) {
 	if detail, skip := r.done(); skip {
 		return detail, true, nil
 	}
-	if r.system().Running {
-		return "waits until EchoLocal is installed", true, nil
-	}
 	if err := r.d.Reboot(""); err != nil {
 		return "", false, err
 	}
@@ -449,7 +441,7 @@ func bootAndroid(r *run) (string, bool, error) {
 }
 
 func confirmRoot(r *run) (string, bool, error) {
-	s, err := probe(r.d, r.system())
+	s, err := probe(r.d)
 	if err != nil {
 		return "", false, err
 	}

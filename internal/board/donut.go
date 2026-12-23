@@ -13,6 +13,7 @@ var Donut = Board{
 	Slotted:      true,
 	SystemAsRoot: true,
 	SignalsBoot:  true,
+	RecoveryAIO:  true,
 	Model:        "Echo Dot 3 (donut)",
 	DefaultName:  "Echo Dot",
 	Caps:         Ring | HeadphoneJack,
