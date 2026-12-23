@@ -34,8 +34,8 @@ same settings grouped the same way, with a **?** next to each that explains it.
 
 The Echo Show 8 (1st gen, crown) and Echo Show 8 (2nd gen, athena) play in stereo; the other
 supported Echos play mono. **Speaker** and **Headphone jack** are available on devices with a
-headphone jack: the Echo Dot (2nd gen, biscuit), Echo Show 5 (1st gen, checkers) and Echo Show 8
-(1st gen, crown).
+headphone jack: the Echo Dot (2nd gen, biscuit), Echo Dot (3rd gen, donut), Echo Show 5
+(1st gen, checkers) and Echo Show 8 (1st gen, crown).
 
 ## Microphones
 
@@ -44,8 +44,8 @@ none of them are copied by config sync.
 
 | Entity | Name | Range | Default |
 |---|---|---|---|
-| `select.<device>_microphone_microphone_mixing` | Microphone mixing | Center mic, Delay and sum (Echo Dot and Echo (2nd gen)), Beamformer (Echo Dot, Echo (2nd gen), Echo Show 5 1st gen and Echo Show 8 1st and 2nd gen) | Center mic |
-| `number.<device>_microphone_microphone_gain` | Microphone gain | 0–59 dB | 20 dB |
+| `select.<device>_microphone_microphone_mixing` | Microphone mixing | Center mic, Delay and sum (Echo Dot (2nd gen) and Echo (2nd gen)), Beamformer (both Echo Dots, Echo (2nd gen), Echo Show 5 1st gen and Echo Show 8 1st and 2nd gen) | Center mic |
+| `number.<device>_microphone_microphone_gain` | Microphone gain | 0–59 dB | 20 dB (12 dB on the Echo Dot (3rd gen)) |
 | `switch.<device>_microphone_microphone_leveling` | Microphone leveling | On, Off | On |
 | `switch.<device>_microphone_microphone_echo_cancellation` | Microphone echo cancellation | On, Off | On |
 | `number.<device>_microphone_room_sensitivity` | Room sensitivity | 4–20 dB above the room | 8 dB |
@@ -105,7 +105,7 @@ On the Echo Dot. See [Echo Dot: buttons and light ring](/use/dot/) for the effec
 | `select.<device>_ring_ring_on_failure` | Ring on failure | When a request fails | Alert |
 | `select.<device>_ring_ring_for_an_incoming_call`, `select.<device>_ring_ring_during_a_call` | Ring for an incoming call, Ring during a call | | Beacon, Pulse |
 | `select.<device>_assistant_N_wake_word_effect`, `select.<device>_assistant_N_thinking_effect`, `select.<device>_assistant_N_replying_effect` | Wake word, Thinking, Replying effect | Per assistant | Pulse, Default, Default |
-| `select.<device>_microphone_mute_led_brightness` | Mute LED brightness | The red mute light | Bright |
+| `select.<device>_microphone_mute_led_brightness` | Mute LED brightness | The red mute light (2nd gen only) | Bright |
 
 ## Network and Bluetooth
 

@@ -24,7 +24,7 @@ On the Echo Shows only.
 | Alert style | Banner | Banner, Card, Full screen, Toast | `select.<device>_screen_alert_style` |
 | Font | Style default | Style default, Roboto, Atkinson Hyperlegible, Nunito, Fredoka, Comfortaa, Barlow Condensed, Oswald, Roboto Slab, Lora, Space Grotesk, Exo 2 | `select.<device>_screen_font` |
 | Keyboard size | Compact | Compact, Standard, Large, Full width | `select.<device>_screen_keyboard_size` |
-| Language | English | English, Deutsch, Italiano, Nederlands, Tiếng Việt | `select.<device>_screen_language` |
+| Language | English | English, Deutsch, Italiano, Nederlands, Tiếng Việt, 繁體中文 | `select.<device>_screen_language` |
 | Auto brightness | On | On, Off | `switch.<device>_screen_auto_brightness` |
 | Size | mini | mini, compact, medium, large, xlarge | `select.<device>_screen_size` |
 | Style | standard | standard, material, glass, eink, metro, terminal, hifi, neon, skeuo | `select.<device>_screen_style` |
@@ -176,7 +176,7 @@ On the Echo Shows only.
 
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
-| Show completed items | off | On, Off | On the screen only |
+| Show completed items | Off | On, Off | On the screen only |
 | To-do lists | — | Text | On the screen only |
 
 ## Cameras
@@ -200,18 +200,22 @@ On the Echo Shows only.
 | Doorbell answer sound | On | On, Off, Last used | `select.<device>_camera_doorbell_answer_sound` |
 | Doorbell ring sound | Ring | None, Chirp, Ding, Rise, Timer, Trouble, Ring | `select.<device>_camera_doorbell_ring_sound` |
 | Doorbell 1 event source | Automatic | Automatic, Reolink, ONVIF, Home Assistant | `select.<device>_camera_doorbell_1_event_source` |
+| Doorbell 1 full duplex audio | Off | On, Off | `switch.<device>_camera_doorbell_1_full_duplex_audio` |
 | Doorbell 1 name | — | Text | `text.<device>_camera_doorbell_1_name` |
 | Doorbell 1 talkback source | Automatic | Automatic, Reolink, ONVIF | `select.<device>_camera_doorbell_1_talkback_source` |
 | Doorbell 1 video source | — | Reolink, ONVIF, RTSP, Home Assistant | `select.<device>_camera_doorbell_1_video_source` |
 | Doorbell 2 event source | Automatic | Automatic, Reolink, ONVIF, Home Assistant | `select.<device>_camera_doorbell_2_event_source` |
+| Doorbell 2 full duplex audio | Off | On, Off | `switch.<device>_camera_doorbell_2_full_duplex_audio` |
 | Doorbell 2 name | — | Text | `text.<device>_camera_doorbell_2_name` |
 | Doorbell 2 talkback source | Automatic | Automatic, Reolink, ONVIF | `select.<device>_camera_doorbell_2_talkback_source` |
 | Doorbell 2 video source | — | Reolink, ONVIF, RTSP, Home Assistant | `select.<device>_camera_doorbell_2_video_source` |
 | Doorbell 3 event source | Automatic | Automatic, Reolink, ONVIF, Home Assistant | `select.<device>_camera_doorbell_3_event_source` |
+| Doorbell 3 full duplex audio | Off | On, Off | `switch.<device>_camera_doorbell_3_full_duplex_audio` |
 | Doorbell 3 name | — | Text | `text.<device>_camera_doorbell_3_name` |
 | Doorbell 3 talkback source | Automatic | Automatic, Reolink, ONVIF | `select.<device>_camera_doorbell_3_talkback_source` |
 | Doorbell 3 video source | — | Reolink, ONVIF, RTSP, Home Assistant | `select.<device>_camera_doorbell_3_video_source` |
 | Doorbell 4 event source | Automatic | Automatic, Reolink, ONVIF, Home Assistant | `select.<device>_camera_doorbell_4_event_source` |
+| Doorbell 4 full duplex audio | Off | On, Off | `switch.<device>_camera_doorbell_4_full_duplex_audio` |
 | Doorbell 4 name | — | Text | `text.<device>_camera_doorbell_4_name` |
 | Doorbell 4 talkback source | Automatic | Automatic, Reolink, ONVIF | `select.<device>_camera_doorbell_4_talkback_source` |
 | Doorbell 4 video source | — | Reolink, ONVIF, RTSP, Home Assistant | `select.<device>_camera_doorbell_4_video_source` |
@@ -231,7 +235,7 @@ On the Echo Shows only.
 | Home alarm show while arming | Off | On, Off | `switch.<device>_screen_home_alarm_show_while_arming` |
 | Home alarm arming sound | None | None, Chirp, Ding, Rise, Timer, Trouble | `select.<device>_screen_home_alarm_arming_sound` |
 | Alarm panel | — | Text | On the screen only |
-| Hidden zones | — | On, Off | On the screen only |
+| Hidden zones | — | Text | On the screen only |
 | Home alarm look | Keypad | Keypad, Shield, Card, Ring, Dial, Neon, Hardware, Flip board, Terminal, Console, Blueprint, Matrix, Vault, Minimal | `select.<device>_screen_home_alarm_look` |
 | Home alarm show during entry delay | On | On, Off | `switch.<device>_screen_home_alarm_show_during_entry_delay` |
 | Home alarm entry delay sound | Timer | None, Chirp, Ding, Rise, Timer, Trouble | `select.<device>_screen_home_alarm_entry_delay_sound` |
@@ -248,7 +252,7 @@ On the Echo Shows only.
 
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
-| Thermostats | — | On, Off | On the screen only |
+| Thermostats | — | Text | On the screen only |
 | Thermostat look | Dial | Dial, Column, Wheel, Bars, Split, Terminal, Brass, Mission | `select.<device>_screen_thermostat_look` |
 | Thermostat dashboard tab | Off | On, Off | `switch.<device>_screen_thermostat_dashboard_tab` |
 
@@ -260,6 +264,25 @@ On the Echo Shows only.
 |---|---|---|---|
 | Default TV | — | Text | On the screen only |
 
+## IPTV
+
+On the Echo Shows only.
+
+| Setting | Default | Choices | Entity |
+|---|---|---|---|
+| Password | — | Text | On the screen only |
+| Server | — | Text | On the screen only |
+| User agent | VLC/3.0.20 LibVLC/3.0.20 | Text | On the screen only |
+| Username | — | Text | On the screen only |
+
+## Stremio
+
+On the Echo Shows only.
+
+| Setting | Default | Choices | Entity |
+|---|---|---|---|
+| Addons | https://v3-cinemeta.strem.io/manifest.json | Text | On the screen only |
+
 ## Apps
 
 On the Echo Shows only.
@@ -267,7 +290,24 @@ On the Echo Shows only.
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
 | Apps in the dock | player,calls | Text | On the screen only |
+| Hidden apps | — | Text | On the screen only |
+| Icon size | Medium | Small, Medium, Large | On the screen only |
 | App order | — | Text | On the screen only |
+
+## Custom dashboards
+
+On the Echo Shows only.
+
+The first five settings repeat for each of the six dashboards.
+
+| Setting | Default | Choices | Entity |
+|---|---|---|---|
+| App ID | — | Text | On the screen only |
+| Dashboard | None | None, Tessera | On the screen only |
+| Icon | Default | Default, View dashboard, View dashboard variant, Home, Floor plan, Sofa and 45 more | On the screen only |
+| Name | — | Text | On the screen only |
+| View | First view | First view | On the screen only |
+| Support Tessera pages without Tessera dashboard selected | Off | On, Off | On the screen only |
 
 ## Media
 
@@ -275,9 +315,11 @@ On the Echo Shows only.
 |---|---|---|---|
 | AirPlay | Off | On, Off | `switch.<device>_playback_airplay` |
 | Background play (Echo Shows) | Off | On, Off | `switch.<device>_playback_background_play` |
+| Default TV service (Echo Shows) | YouTube TV | YouTube TV, IPTV | `select.<device>_playback_default_tv_service` |
 | AirPlay audio mode | Instant | Instant, Synced with video | `select.<device>_playback_airplay_audio_mode` |
 | Music ducking | -15 dB | -40 to -3 dB | `number.<device>_playback_music_ducking` |
 | Mini player (Echo Shows) | On | On, Off | `switch.<device>_playback_mini_player` |
+| Picture in picture (Echo Shows) | 30 % | 0 to 50 % | `number.<device>_playback_picture_in_picture` |
 | Player on start (Echo Shows) | Full player | Full player, Nothing | `select.<device>_playback_player_on_start` |
 | Sendspin | Off | On, Off | `switch.<device>_playback_sendspin` |
 | Volume buttons | What's playing | Main volume, What's playing | `select.<device>_playback_volume_buttons` |
@@ -289,13 +331,22 @@ On the Echo Shows only.
 |---|---|---|---|
 | Cast bundle | — | Text | `text.<device>_playback_cast_bundle` |
 | Cast forecast | — | Text | `text.<device>_playback_cast_forecast` |
+| Cast forecast identity | — | Text | `text.<device>_playback_cast_forecast_identity` |
+| Cast speaker groups | Off | On, Off | `switch.<device>_playback_cast_speaker_groups` |
 | Cast oracle | — | Text | `text.<device>_playback_cast_oracle` |
 | Cast receiver | Off | On, Off | `switch.<device>_playback_cast_receiver` |
 | YouTube SponsorBlock categories (Echo Shows) | sponsor | Text | `text.<device>_playback_youtube_sponsorblock_categories` |
 
+## YouTube casting
+
+| Setting | Default | Choices | Entity |
+|---|---|---|---|
+| Enable | Off | On, Off | `switch.<device>_playback_enable` |
+| Keep playing when the phone disconnects | Off | On, Off | `switch.<device>_playback_keep_playing_when_the_phone_disconnects` |
+
 ## YouTube lounge
 
-On the Echo Dot only.
+On the Echo Dots only.
 
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
@@ -356,12 +407,12 @@ On the Echo Dot only.
 |---|---|---|---|
 | Microphone mute | Off | On, Off | `switch.<device>_microphone_microphone_mute` |
 | Microphone echo cancellation | On | On, Off | `switch.<device>_microphone_microphone_echo_cancellation` |
-| Microphone gain | 20 dB | 0 to 59 dB | `number.<device>_microphone_microphone_gain` |
+| Microphone gain | 20 dB (12 dB on the Echo Dot (3rd gen)) | 0 to 59 dB | `number.<device>_microphone_microphone_gain` |
 | Microphone leveling | On | On, Off | `switch.<device>_microphone_microphone_leveling` |
 | Microphone mixing | Center mic | Center mic, Delay and sum, Beamformer (where the Echo's own beamformer tuning loads) | `select.<device>_microphone_microphone_mixing` |
-| Mute LED brightness | — | On, Off | On the screen only |
+| Mute LED brightness (Echo Dot (2nd gen)) | — | Dim, Bright | On the screen only |
 | Room sensitivity | 8 dB | 4 to 20 dB | `number.<device>_microphone_room_sensitivity` |
-| Mute LED brightness | — | Dim, Bright | `select.<device>_microphone_mute_led_brightness` |
+| Mute LED brightness (Echo Dot (2nd gen)) | — | Dim, Bright | `select.<device>_microphone_mute_led_brightness` |
 | Mute sound | Mute tones | None, Chirp, Ding, Rise, Mute tones | `select.<device>_microphone_mute_sound` |
 | Stop word sensitivity | 0.7 | 0.5 to 1 | `number.<device>_microphone_stop_word_sensitivity` |
 
@@ -374,8 +425,10 @@ On the Echo Dot only.
 | Call a device | On | On, Off | `switch.<device>_voice_triggers_call_a_device` |
 | Answer a call | On | On, Off | `switch.<device>_voice_triggers_answer_a_call` |
 | Hang up a call | On | On, Off | `switch.<device>_voice_triggers_hang_up_a_call` |
+| Watch IPTV (Echo Shows) | On | On, Off | `switch.<device>_voice_triggers_watch_iptv` |
 | Personal requests | On | On, Off | `switch.<device>_voice_triggers_personal_requests` |
 | Cook from recipes (Echo Shows) | On | On, Off | `switch.<device>_voice_triggers_cook_from_recipes` |
+| Open a Stremio title (Echo Shows) | On | On, Off | `switch.<device>_voice_triggers_open_a_stremio_title` |
 | Watch YouTube TV (Echo Shows) | On | On, Off | `switch.<device>_voice_triggers_watch_youtube_tv` |
 | All actions | On | On, Off | `switch.<device>_voice_triggers_all_actions` |
 | Cook mode (Echo Shows) | On | On, Off | `switch.<device>_voice_triggers_cook_mode` |
@@ -383,7 +436,7 @@ On the Echo Dot only.
 | Radar (Echo Shows) | On | On, Off | `switch.<device>_voice_triggers_radar` |
 | All commands (Echo Shows) | On | On, Off | `switch.<device>_voice_triggers_all_commands` |
 | Home Assistant names to listen for (Echo Shows) | Areas only | Areas only | `select.<device>_voice_triggers_home_assistant_names_to_listen_for` |
-| Voice actions language | English | English, Deutsch, Italiano, Nederlands, Tiếng Việt | `select.<device>_voice_triggers_voice_actions_language` |
+| Voice actions language | English | English, Deutsch, Italiano, Nederlands, Tiếng Việt, 繁體中文 | `select.<device>_voice_triggers_voice_actions_language` |
 
 ## Voice assistants
 
@@ -394,15 +447,16 @@ On the Echo Dot only.
 | Amazon stop word | Off | On, Off | `switch.<device>_amazon_stop_word` |
 | Stop word sensitivity | 70 | 50 to 100 % | On the screen only |
 | Follow-up time | 0 s | 0 to 30 s | `number.<device>_assistant_N_follow_up_time` |
+| Follow-up chime | On | On, Off | `switch.<device>_assistant_N_follow_up_chime` |
 | Recordings kept | 0 | 0 to 10 | `number.<device>_assistant_N_recordings_kept` |
 | Recognized voices only | Off | On, Off | `switch.<device>_assistant_N_recognized_voices_only` |
 | Max listening time | 15 s | 5 to 60 s | `number.<device>_assistant_N_max_listening_time` |
 | Max thinking time | 90 s | 5 to 300 s | `number.<device>_assistant_N_max_thinking_time` |
 | Reply buffer | 650 ms | 0 to 3000 ms | `number.<device>_assistant_N_reply_buffer` |
 | Reply delivery | Download first | Download first, Stream | `select.<device>_assistant_N_reply_delivery` |
-| Replying effect (Echo Dot) | Default | Default, None, any [light ring effect](/use/dot/#effects) | `select.<device>_assistant_N_replying_effect` |
-| Thinking effect (Echo Dot) | Default | Default, None, any [light ring effect](/use/dot/#effects) | `select.<device>_assistant_N_thinking_effect` |
-| Wake word effect (Echo Dot) | Pulse | None, any [light ring effect](/use/dot/#effects) | `select.<device>_assistant_N_wake_word_effect` |
+| Replying effect (Echo Dots) | Default | Default, None, any [light ring effect](/use/dot/#effects) | `select.<device>_assistant_N_replying_effect` |
+| Thinking effect (Echo Dots) | Default | Default, None, any [light ring effect](/use/dot/#effects) | `select.<device>_assistant_N_thinking_effect` |
+| Wake word effect (Echo Dots) | Pulse | None, any [light ring effect](/use/dot/#effects) | `select.<device>_assistant_N_wake_word_effect` |
 | Wake the screen (Echo Shows) | Off | On, Off | `switch.<device>_assistant_N_wake_the_screen` |
 | Wake word sensitivity | 0.85 | 0.5 to 0.99 | `number.<device>_assistant_N_wake_word_sensitivity` |
 | Wake word tone | Chirp | None, Chirp, Ding, Rise | `select.<device>_assistant_N_wake_word_tone` |
@@ -447,16 +501,16 @@ On the Echo Shows only.
 
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
-| Ring on failure (Echo Dot) | Alert | None, any [light ring effect](/use/dot/#effects) | `select.<device>_ring_ring_on_failure` |
-| LED ring (Echo Dot) | — | Color, brightness, effect | `light.<device>_ring_led_ring` |
-| Ring during a call (Echo Dot) | Pulse | None, any [light ring effect](/use/dot/#effects) | `select.<device>_ring_ring_during_a_call` |
-| Incoming call light (Echo Dot) | Beacon | On, Off | On the screen only |
-| Ring for an incoming call (Echo Dot) | Beacon | None, any [light ring effect](/use/dot/#effects) | `select.<device>_ring_ring_for_an_incoming_call` |
-| Muted light | None (Echo Show 5), — (Echo Dot) | On, Off | On the screen only |
-| Room reaction (Echo Dot) | None | On, Off | On the screen only |
-| In-call light (Echo Dot) | Pulse | On, Off | On the screen only |
-| Failure light | Alert | On, Off | On the screen only |
-| Ring follows the room (Echo Dot) | None | None, Room Compass, Room Glow, Room Meter, Room Ocean, Room VU, Room Fire, Room Spin, Room Aurora, Room Twinkle, Room Embers | `select.<device>_ring_ring_follows_the_room` |
+| Ring on failure (Echo Dots) | Alert | None, any [light ring effect](/use/dot/#effects) | `select.<device>_ring_ring_on_failure` |
+| LED ring (Echo Dots) | — | Color, brightness, effect | `light.<device>_ring_led_ring` |
+| Ring during a call (Echo Dots) | Pulse | None, any [light ring effect](/use/dot/#effects) | `select.<device>_ring_ring_during_a_call` |
+| Incoming call light (Echo Dots) | Beacon | None, any [light ring effect](/use/dot/#effects) | On the screen only |
+| Ring for an incoming call (Echo Dots) | Beacon | None, any [light ring effect](/use/dot/#effects) | `select.<device>_ring_ring_for_an_incoming_call` |
+| Muted light | None | None, any [light ring effect](/use/dot/#effects) | On the screen only |
+| Room reaction (Echo Dots) | None | None, Room Compass, Room Glow, Room Meter, Room Ocean, Room VU, Room Fire, Room Spin, Room Aurora, Room Twinkle, Room Embers | On the screen only |
+| In-call light (Echo Dots) | Pulse | None, any [light ring effect](/use/dot/#effects) | On the screen only |
+| Failure light | Alert | None, any [light ring effect](/use/dot/#effects) | On the screen only |
+| Ring follows the room (Echo Dots) | None | None, Room Compass, Room Glow, Room Meter, Room Ocean, Room VU, Room Fire, Room Spin, Room Aurora, Room Twinkle, Room Embers | `select.<device>_ring_ring_follows_the_room` |
 
 ## Speaker and playback
 
@@ -480,11 +534,11 @@ On the Echo Shows only.
 
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
-| Headphone jack (Echo Show 5, Echo Show 8, Echo Dot) | Auto | Auto, On, Off | `select.<device>_playback_headphone_jack` |
-| Speaker EQ | On, where the Echo's own audio tuning loads | On, Off | `switch.<device>_playback_speaker_eq` |
-| Speaker gain | 6 | 0 to 12 | `number.<device>_playback_speaker_gain` |
-| Speaker (Echo Show 5, Echo Show 8, Echo Dot) | Auto | Auto, On, Off | `select.<device>_playback_speaker` |
-| Voice resampling | Band limited | On, Off | On the screen only |
+| Headphone jack (Echo Show 5, Echo Show 8, Echo Dot (2nd gen), Echo Dot (3rd gen)) | Auto | Auto, On, Off | `select.<device>_playback_headphone_jack` |
+| Speaker EQ | Off | On, Off | `switch.<device>_playback_speaker_eq` |
+| Speaker gain (Echo Show 5, Echo Show 5 (2nd gen), Echo Show 8, Echo Show 8 (2nd gen), Echo Dot (2nd gen)) | 6 | 0 to 12 | `number.<device>_playback_speaker_gain` |
+| Speaker (Echo Show 5, Echo Show 8, Echo Dot (2nd gen), Echo Dot (3rd gen)) | Auto | Auto, On, Off | `select.<device>_playback_speaker` |
+| Voice resampling | Band limited | Band limited, Linear, Repeat samples | On the screen only |
 
 ## Diagnostics
 
@@ -517,21 +571,7 @@ On the Echo Shows only.
 | Admin password | — | Text | `text.<device>_frontend_admin_password` |
 | ADB over network | Off | On, Off | `switch.<device>_adb_over_network` |
 
-## System
-
-| Setting | Default | Choices | Entity |
-|---|---|---|---|
-| Install version | Select for rollback | The available versions | `select.<device>_install_version` |
-| Time zone | Home Assistant | Home Assistant, UTC, Europe/London, Europe/Lisbon, Europe/Paris, Europe/Berlin and 34 more | `select.<device>_time_zone` |
-
-## Dial
-
-| Setting | Default | Choices | Entity |
-|---|---|---|---|
-| Enable | Off | On, Off | `switch.<device>_playback_enable` |
-| Keep playing when the phone disconnects | Off | On, Off | `switch.<device>_playback_keep_playing_when_the_phone_disconnects` |
-
-## Home
+## Home control
 
 On the Echo Shows only.
 
@@ -541,6 +581,20 @@ On the Echo Shows only.
 | Rings: hidden floors | — | Text | On the screen only |
 | Rings: hidden types | — | Text | On the screen only |
 | Rings: labels | — | Text | On the screen only |
+
+## Updates
+
+| Setting | Default | Choices | Entity |
+|---|---|---|---|
+| Update channel | stable | stable, dev, custom | `select.<device>_update_channel` |
+| Custom update source | — | Text | On the screen only |
+
+## System
+
+| Setting | Default | Choices | Entity |
+|---|---|---|---|
+| Install version | Select for rollback | The available versions | `select.<device>_install_version` |
+| Time zone | Home Assistant | Home Assistant, UTC, Europe/London, Europe/Lisbon, Europe/Paris, Europe/Berlin and 34 more | `select.<device>_time_zone` |
 
 ## Jellyfin
 
@@ -557,7 +611,6 @@ On the Echo Shows only.
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
 | Mealie server | — | Text | `text.<device>_screen_mealie_server` |
-| Mealie API token | — | Text | `text.<device>_screen_mealie_api_token` |
 
 ## Twitch
 
@@ -568,10 +621,4 @@ On the Echo Shows only.
 | Twitch ad blocking | On | On, Off | `switch.<device>_screen_twitch_ad_blocking` |
 | Twitch chat | On | On, Off | `switch.<device>_screen_twitch_chat` |
 | Twitch channel points | On | On, Off | `switch.<device>_screen_twitch_channel_points` |
-
-## Update
-
-| Setting | Default | Choices | Entity |
-|---|---|---|---|
-| Update channel | stable | stable, dev | `select.<device>_update_channel` |
 

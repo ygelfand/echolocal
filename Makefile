@@ -37,18 +37,17 @@ BOARD ?=
 
 SCREEN_BOARDS := checkers cronos crown athena
 
-# Boards that build on the Dot's screenless set: board_biscuit leaves the screen out, their own tag picks the hardware.
-DOT_BOARDS := donut
+NOSCREEN_BOARDS := biscuit donut
 
-# Boards with a build of their own. A release publishes each one, and every other board gets the shared build.
-BOARD_BUILDS := $(SCREEN_BOARDS) $(DOT_BOARDS)
+# The biscuit build is the shared one, and radar runs it too.
+BOARD_BUILDS := $(SCREEN_BOARDS) $(filter-out biscuit,$(NOSCREEN_BOARDS))
 
 TAGS ?=
 PACK ?=
 empty :=
 space := $(empty) $(empty)
 comma := ,
-ALL_TAGS := $(strip $(TAGS) $(if $(filter $(BOARD),$(DOT_BOARDS)),board_biscuit) board_$(or $(BOARD),biscuit) airplay pryon $(if $(filter $(BOARD),$(SCREEN_BOARDS)),voice payload))
+ALL_TAGS := $(strip $(TAGS) $(if $(filter $(or $(BOARD),biscuit),$(NOSCREEN_BOARDS)),noscreen) board_$(or $(BOARD),biscuit) airplay pryon $(if $(filter $(BOARD),$(SCREEN_BOARDS)),voice payload))
 DEVICE_TAGS := $(if $(ALL_TAGS),-tags $(subst $(space),$(comma),$(ALL_TAGS)),)
 
 DEVICE_LDFLAGS := -s -w $(LDFLAGS) $(if $(BOARD),-X '$(BOARDVARS).pinned=$(BOARD)')
@@ -181,10 +180,10 @@ push-echod: build-echod ## Push echod to /data/local/tmp for iteration
 	@$(ADB) shell chmod 755 $(DEVICE_TMP)/echod
 
 .PHONY: test
-test: ## Run tests, for the Shows and for biscuit
+test: ## Run tests, for the Shows, biscuit and donut
 	go test ./...
-	go test -tags board_biscuit ./...
-	go test -tags board_biscuit,board_donut ./internal/hardware/... ./internal/component/...
+	go test -tags noscreen,board_biscuit ./...
+	go test -tags noscreen,board_donut ./internal/hardware/... ./internal/component/...
 
 .PHONY: test-race
 test-race: ## Run tests with the race detector
@@ -204,15 +203,15 @@ fmt-check: ## Fail when any Go source is unformatted
 	golangci-lint fmt --diff
 
 .PHONY: vet
-vet: ## Run go vet, for the Shows and for biscuit
+vet: ## Run go vet, for the Shows, biscuit and donut
 	go vet ./...
-	go vet -tags board_biscuit ./...
-	go vet -tags board_biscuit,board_donut ./...
+	go vet -tags noscreen,board_biscuit ./...
+	go vet -tags noscreen,board_donut ./...
 
 .PHONY: lint
 lint: ## Run golangci-lint
 	@if command -v golangci-lint >/dev/null; then \
-		golangci-lint run && golangci-lint run --build-tags board_biscuit; \
+		golangci-lint run && golangci-lint run --build-tags noscreen,board_biscuit; \
 	else \
 		echo "golangci-lint not installed, skipping"; \
 	fi

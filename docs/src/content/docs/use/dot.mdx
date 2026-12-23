@@ -6,7 +6,8 @@ description: What the Echo Dot's buttons do, and how to set up its light ring.
 import { Image } from 'astro:assets';
 import card from '../../../assets/screens/dot-card.webp';
 
-The Echo Dot (2nd gen, biscuit) has four buttons, a twelve-segment light ring and no screen.
+The Echo Dot (2nd gen, biscuit) and Echo Dot (3rd gen, donut) have four buttons, a twelve-segment
+light ring and no screen.
 Change its settings in [a browser](/use/web/), in Home Assistant or on the
 [EchoLocal card](/start/integration/#the-card). Its web page also manages alarms, calls and
 broadcasts; get the sign-in password from the **Admin password** entity in Home Assistant.
@@ -30,6 +31,11 @@ to have them change the main volume only.
 
 A tap on **Action** takes effect 300 ms after release. Double and
 triple taps do nothing on their own; use them in automations.
+
+### Echo Dot (3rd gen)
+
+Pressing **Microphone off** mutes or unmutes as usual, but holding it does nothing more and **Mute
+button** never fires an event. Home Assistant can mute the microphones; only the button unmutes them.
 
 ### Buttons in automations
 
@@ -58,7 +64,7 @@ ring segment 1** to **12**; they're disabled until you enable them on the device
 
 The ring also shows what the Dot is doing. Each of these is a select. The first seven offer the effects below plus
 **None** (Thinking and Replying also offer **Default**); **Ring follows the room** offers the room
-effects, and **Mute LED brightness** is Dim or Bright:
+effects, and **Mute LED brightness** (not on the 3rd gen) is Dim or Bright:
 
 | What | Name | Default | Entity |
 |---|---|---|---|

@@ -11,7 +11,6 @@ var Athena = Board{
 	NativeAPI:    28,
 	Device:       "athena",
 	Codename:     "athena",
-	OwnBuild:     true,
 	SystemAsRoot: true,
 	Model:        "Echo Show 8 2nd gen (athena)",
 	DefaultName:  "Echo Show 8",

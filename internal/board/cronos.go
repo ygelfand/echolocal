@@ -11,7 +11,6 @@ var Cronos = Board{
 	NativeAPI:     25,
 	Device:        "cronos",
 	Codename:      "cronos",
-	OwnBuild:      true,
 	Model:         "Echo Show 5 2nd gen (cronos)",
 	DefaultName:   "Echo Show 5",
 	Caps:          Panel | Wifi | Shutter | Camera | MicMutesCamera,

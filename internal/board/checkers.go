@@ -22,7 +22,6 @@ var Checkers = Board{
 	NativeAPI:     25,
 	Device:        "checkers",
 	Codename:      "checkers",
-	OwnBuild:      true,
 	Model:         "Echo Show 5 1st gen (checkers)",
 	DefaultName:   "Echo Show 5",
 	Caps:          Panel | Wifi | Shutter | Camera | MicMutesCamera | HeadphoneJack,

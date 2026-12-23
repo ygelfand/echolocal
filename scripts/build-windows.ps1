@@ -89,7 +89,7 @@ try {
 
     Write-Host "echod-arm $version"
     $env:GOOS, $env:GOARCH = 'linux', 'arm'
-    go build -tags 'board_biscuit,airplay,pryon' -ldflags "-s -w $ldflags" -o "$bin\echod-arm" ./cmd/echod
+    go build -tags 'noscreen,board_biscuit,airplay,pryon' -ldflags "-s -w $ldflags" -o "$bin\echod-arm" ./cmd/echod
 }
 finally {
     $env:GOOS, $env:GOARCH, $env:CGO_ENABLED = $saved

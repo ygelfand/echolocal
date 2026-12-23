@@ -139,6 +139,8 @@ custom tones, groups and a health view. It works with
 You need the device connected over USB with TWRP as its recovery. Follow the XDA guide for yours:
 
 - [Echo Dot (2nd gen)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-2nd-gen-2016-biscuit.4761416/), on Fire OS 6
+- [Echo Dot (3rd gen)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-3rd-gen-2018-donut.4801400/), on Fire OS 6. It has no USB port: the USB lines are on test pads inside
+- [Echo (2nd gen)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-2nd-gen-2017-radar.4801290/), on Fire OS 6
 - [Echo Show 5 (1st gen)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900)
 - [Echo Show 5 (2nd gen)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596)
 - [Echo Show 8 (1st gen)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-8-1st-gen-2019-crown.4766687)
@@ -190,7 +192,8 @@ The full guide, with every setting and where to find it, is at
 ## Building it yourself
 
 ```sh
-make build-echod                  # echod for the Echo Dot
+make build-echod                  # echod for the Echo Dot (2nd gen) and Echo (2nd gen)
+make build-echod BOARD=donut      # echod for the Echo Dot (3rd gen)
 make build-echod BOARD=crown      # echod for an Echo Show: checkers, cronos, crown or athena
 make install-echod                # build, install and restart it on the attached device (requires prior full installation)
 ```

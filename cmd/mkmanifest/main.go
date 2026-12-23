@@ -113,15 +113,6 @@ func run(
 		own[pb.Board][pb.Arch] = b
 	}
 
-	for _, b := range profile.Boards() {
-		if b.OwnBuild && own[b.Codename] == nil {
-			return fmt.Errorf(
-				"mkmanifest: %s needs a build of its own, and no -board names one",
-				b.Codename,
-			)
-		}
-	}
-
 	arm64 := m.Binaries["arm64"]
 	m.URL, m.SHA256, m.Size = arm64.URL, arm64.SHA256, arm64.Size
 

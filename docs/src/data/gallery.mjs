@@ -18,7 +18,7 @@ const groups = {
 	},
 	timers: {
 		alt: (label) => `Running timer displayed in the ${label} style`,
-		labels: ['Bar', 'Banner', 'Corner', 'Dial', 'Clock face', 'Full screen'],
+		labels: ['Bar', 'Banner', 'Corner', 'Dial', 'Clock face', 'Full screen', 'Split'],
 	},
 	homealarm: {
 		alt: (label) => `Home alarm in the ${label} design with rehearsal data`,

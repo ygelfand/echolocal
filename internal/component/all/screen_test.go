@@ -105,7 +105,8 @@ func echodDeps(t *testing.T, tags string) []string {
 
 func TestOnlyHelperBoardsEmbedTheHelper(t *testing.T) {
 	for tags, want := range map[string]bool{
-		"board_biscuit":          false,
+		"noscreen,board_biscuit": false,
+		"noscreen,board_donut":   false,
 		"board_checkers":         false,
 		"board_checkers,payload": true,
 		"board_cronos,payload":   true,
@@ -126,8 +127,8 @@ func TestOnlyHelperBoardsEmbedTheHelper(t *testing.T) {
 	}
 }
 
-func TestBiscuitLinksNoShowFeatures(t *testing.T) {
-	for _, tag := range []string{"board_biscuit"} {
+func TestNoScreenBoardsLinkNoShowFeatures(t *testing.T) {
+	for _, tag := range []string{"noscreen,board_biscuit", "noscreen,board_donut"} {
 		deps := echodDeps(t, tag)
 		for _, pkg := range slices.Concat(screenOnly, castOnly, cameraOnly) {
 			if slices.Contains(deps, pkg) {
@@ -153,13 +154,13 @@ var (
 		"github.com/ygelfand/libcountertop/pkg/camera/",
 		"github.com/ygelfand/libcountertop/pkg/input/touch",
 	}
-	biscuitDisplay = []string{
+	noScreenDisplay = []string{
 		"github.com/ygelfand/libcountertop/pkg/display/theme",
 	}
 )
 
 func showTree(pkg string) bool {
-	if slices.Contains(biscuitDisplay, pkg) {
+	if slices.Contains(noScreenDisplay, pkg) {
 		return false
 	}
 	return slices.ContainsFunc(showTrees, func(tree string) bool {

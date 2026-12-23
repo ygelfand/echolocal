@@ -12,7 +12,6 @@ var Crown = Board{
 	NativeAPI:     25,
 	Device:        "crown",
 	Codename:      "crown",
-	OwnBuild:      true,
 	Model:         "Echo Show 8 1st gen (crown)",
 	DefaultName:   "Echo Show 8",
 	Caps:          Panel | Wifi | Shutter | Camera | MicMutesCamera | HeadphoneJack,

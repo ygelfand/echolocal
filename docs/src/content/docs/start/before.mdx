@@ -11,7 +11,7 @@ Unlock the Echo using the community guide for its model before installing EchoLo
 
 - A supported [Echo](/start/devices/)
 - A computer running macOS, Linux or Windows
-- A USB cable that carries data
+- A USB cable that carries data (the Echo Dot (3rd gen) has no USB port; see [Unlock](#unlock))
 - **Android platform-tools** (`adb`)
   - macOS: `brew install --cask android-platform-tools`
   - Debian or Ubuntu: `sudo apt install android-sdk-platform-tools`
@@ -28,6 +28,7 @@ Unlock the Echo using the community guide for its model before installing EchoLo
    installer needs.
 
    - [Echo Dot (2nd gen, biscuit)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-2nd-gen-2016-biscuit.4761416/), on Fire OS 6
+   - [Echo Dot (3rd gen, donut)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-dot-3rd-gen-2018-donut.4801400/), on Fire OS 6
    - [Echo (2nd gen, radar)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-2nd-gen-2017-radar.4801290/), on Fire OS 6
    - [Echo Show 5 (1st gen, checkers)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-1st-gen-2019-checkers.4762900)
    - [Echo Show 5 (2nd gen, cronos)](https://xdaforums.com/t/unlock-root-twrp-unbrick-amazon-echo-show-5-2nd-gen-2021-cronos.4772596)
@@ -37,7 +38,8 @@ Unlock the Echo using the community guide for its model before installing EchoLo
 2. Leave the Echo on its stock **Fire OS**. EchoLocal installs on top of it; a device that's had
    another system flashed, such as LineageOS, needs Fire OS restored first.
 
-3. Plug the Echo in and run:
+3. Plug the Echo in. On the Echo Dot (3rd gen), use the same test pads inside that you wired up to
+   unlock it. Then run:
 
    ```sh
    adb devices
