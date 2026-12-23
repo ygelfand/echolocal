@@ -11,6 +11,7 @@ import (
 
 	"github.com/ygelfand/echolocal/internal/boot"
 	"github.com/ygelfand/echolocal/internal/logging"
+	"github.com/ygelfand/echolocal/internal/update"
 )
 
 func newRunCmd() *cobra.Command {
@@ -34,6 +35,10 @@ func newRunCmd() *cobra.Command {
 					panic(r)
 				}
 			}()
+
+			if update.Start() {
+				return nil
+			}
 
 			ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 			defer stop()

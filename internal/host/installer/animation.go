@@ -4,10 +4,10 @@ import (
 	"strings"
 
 	"github.com/ygelfand/echolocal/internal/layout"
-	"github.com/ygelfand/echolocal/internal/update"
 )
 
 // ledctrl blocks in getService for the LedController binder service echod does not publish.
+const animationStub = "#!/system/bin/sh\nexit 0\n"
 
 func disableBootAnimation(r *run) (string, bool, error) {
 	hooks := r.board().BootHooks
@@ -34,14 +34,12 @@ func disableBootAnimation(r *run) (string, bool, error) {
 }
 
 func stubScript(r *run, path string) (bool, error) {
-	want := update.Script(path)
-
 	current, err := r.d.ReadFile(path)
-	if err == nil && string(current) == want {
+	if err == nil && string(current) == animationStub {
 		return false, nil
 	}
 
-	if err := r.d.WriteFile(path, []byte(want), 0o755); err != nil {
+	if err := r.d.WriteFile(path, []byte(animationStub), 0o755); err != nil {
 		return false, err
 	}
 	return true, r.d.Chcon(layout.OurLabel, path)

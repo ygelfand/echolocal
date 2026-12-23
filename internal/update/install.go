@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sync"
 	"time"
@@ -18,7 +19,10 @@ import (
 	"github.com/ygelfand/echolocal/internal/layout"
 )
 
-const downloadTimeout = 10 * time.Minute
+const (
+	downloadTimeout = 10 * time.Minute
+	runLimit        = time.Minute
+)
 
 var installing sync.Mutex
 
@@ -40,6 +44,9 @@ func Install(ctx context.Context, m Manifest, progress func(float32)) error {
 	defer os.Remove(staged)
 
 	if err := download(ctx, b, staged, progress); err != nil {
+		return err
+	}
+	if err := runs(ctx, staged); err != nil {
 		return err
 	}
 	tidy()
@@ -92,6 +99,18 @@ func download(ctx context.Context, b Binary, to string, progress func(float32)) 
 	}
 	if progress != nil {
 		progress(1)
+	}
+	return nil
+}
+
+func runs(ctx context.Context, staged string) error {
+	ctx, cancel := context.WithTimeout(ctx, runLimit)
+	defer cancel()
+
+	out, err := exec.CommandContext(ctx, staged, "--version").CombinedOutput()
+	if err != nil {
+		slog.Error("the new binary does not run", "err", err, "output", string(out))
+		return fmt.Errorf("update: the new binary does not run: %w", err)
 	}
 	return nil
 }
@@ -156,6 +175,10 @@ func copyTo(from, to string) error {
 
 	if _, err := io.Copy(dst, src); err != nil {
 		return fmt.Errorf("update: writing %s: %w", to, err)
+	}
+	// init starts services with a umask of 077.
+	if err := dst.Chmod(0o755); err != nil {
+		return err
 	}
 	return dst.Sync()
 }

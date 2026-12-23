@@ -170,17 +170,22 @@ func TestAPartialFileKeepsTheDefaults(t *testing.T) {
 	}
 }
 
-func TestGetHandsBackACopy(t *testing.T) {
+func TestASaveLeavesEarlierReadsAlone(t *testing.T) {
 	st := load(t)
 	if err := st.Set().Wake(0).ID("glados"); err != nil {
 		t.Fatalf("setting a slot: %v", err)
 	}
 
-	got := st.Get()
-	got.Wake.Words[0].ID = "meddled"
+	before := st.Get()
+	if err := st.Set().Wake(0).ID("computer"); err != nil {
+		t.Fatalf("setting a slot: %v", err)
+	}
 
-	if id := st.Get().Wake.Slot(0).ID; id != "glados" {
-		t.Errorf("the store now says %q, so Get shared its slice", id)
+	if id := before.Wake.Slot(0).ID; id != "glados" {
+		t.Errorf("an earlier read now says %q", id)
+	}
+	if id := st.Get().Wake.Slot(0).ID; id != "computer" {
+		t.Errorf("the store says %q, want the new save", id)
 	}
 }
 

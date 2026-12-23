@@ -51,13 +51,6 @@ func Run(ctx context.Context) error {
 		slog.Error("reading the saved config failed, continuing with defaults", "err", err)
 	}
 
-	_, rebooting := update.Start()
-	if rebooting {
-		slog.Warn("waiting for the reboot rather than taking the hardware")
-		return nil
-	}
-
-	update.Ensure()
 	firmware.Get().RebootPending(parts.Ensure())
 
 	var restarting string
@@ -93,6 +86,7 @@ func run(ctx context.Context, group *service.Group, restarting *string) error {
 	case why := <-update.Wanted():
 		*restarting = why
 		slog.Info("restarting", "why", why)
+		update.EndTrial()
 
 		led.Get().HoldOnStop(led.UpdateColor)
 

@@ -157,9 +157,8 @@ func TestCommitWithNothingOnTrial(t *testing.T) {
 func TestStartWithNoUpdateSaysSo(t *testing.T) {
 	somewhere(t)
 
-	onTrial, rebooting := Start()
-	if onTrial || rebooting {
-		t.Errorf("no previous binary reported trial=%t rebooting=%t", onTrial, rebooting)
+	if Start() {
+		t.Error("told to leave with no previous binary")
 	}
 }
 

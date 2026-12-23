@@ -21,6 +21,9 @@ var (
 	mount = mountHolding(layout.Binary)
 
 	writable = remount
+
+	getProp = prop.Get
+	setProp = prop.Set
 )
 
 func Writable(rw bool) error { return writable(rw) }
@@ -75,28 +78,79 @@ func exists(path string) bool {
 	return err == nil
 }
 
-func Start() (onTrial, rebooting bool) {
+// Start reports whether this process must exit, for init to start the binary Start put back.
+func Start() (leaving bool) {
 	if !OnTrial() {
-		return false, false
+		return false
 	}
 
-	if was, _ := prop.Get(layout.TrialProp); was != "" {
-		slog.Error(
-			"this binary was already tried this boot and never settled, rebooting to go back",
-			"trial",
-			was,
-			"prev",
-			prev,
-		)
-		reboot()
-		return true, true
+	if was, _ := getProp(layout.TrialProp); was == layout.Version {
+		slog.Error("this version was already tried and never settled, going back", "version", was)
+		if err := rollBack(); err != nil {
+			slog.Error("putting the previous binary back failed, rebooting", "err", err)
+			reboot()
+		}
+		return true
 	}
 
-	if err := prop.Set(layout.TrialProp, "1"); err != nil {
+	if err := setProp(layout.TrialProp, layout.Version); err != nil {
 		slog.Error("marking the update as on trial failed", "err", err)
 	}
-	slog.Warn("running an update on trial", "prev", prev)
-	return true, false
+	slog.Warn("running an update on trial", "version", layout.Version)
+	return false
+}
+
+func rollBack() error {
+	from := prev
+	if !exists(from) {
+		from = systemPrev
+	}
+	if err := onSystem(func() error { return putBack(from) }); err != nil {
+		return err
+	}
+
+	if err := setProp(layout.RolledBackProp, layout.Version); err != nil {
+		slog.Error("reporting the rollback failed", "err", err)
+	}
+	EndTrial()
+	if err := os.Remove(prev); err != nil && !os.IsNotExist(err) {
+		slog.Error("removing the restored copy failed", "err", err)
+	}
+	slog.Warn("rolled back to the previous binary", "from", layout.Version)
+	return nil
+}
+
+func putBack(from string) error {
+	if err := os.Remove(aside); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+
+	part := binary + ".part"
+	defer os.Remove(part)
+	if err := copyTo(from, part); err != nil {
+		return err
+	}
+	if err := copyLabel(binary, part); err != nil {
+		slog.Warn("labelling the previous binary failed", "err", err)
+	}
+
+	// ext4 refuses a read-only remount while a deleted file is still open.
+	if err := os.Link(binary, aside); err != nil {
+		return err
+	}
+	if err := os.Rename(part, binary); err != nil {
+		return err
+	}
+	if from == systemPrev {
+		return os.Remove(systemPrev)
+	}
+	return nil
+}
+
+func EndTrial() {
+	if err := setProp(layout.TrialProp, ""); err != nil {
+		slog.Error("clearing the trial property failed", "err", err)
+	}
 }
 
 func Commit() {
@@ -108,9 +162,7 @@ func Commit() {
 		slog.Error("keeping an update failed", "err", err)
 		return
 	}
-	if err := prop.Set(layout.TrialProp, ""); err != nil {
-		slog.Error("clearing the trial property failed", "err", err)
-	}
+	EndTrial()
 	slog.Info("update kept", "previous", old)
 	tidy()
 }
