@@ -9,6 +9,7 @@ import (
 var Donut = Board{
 	Device:       "donut_puffin",
 	Codename:     "donut",
+	OwnBuild:     true,
 	Slotted:      true,
 	SystemAsRoot: true,
 	SignalsBoot:  true,

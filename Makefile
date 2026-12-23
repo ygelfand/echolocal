@@ -36,10 +36,12 @@ DEVICE_ENV := GOOS=linux GOARCH=$(DOT_ARCH) CGO_ENABLED=0
 BOARD ?=
 
 SCREEN_BOARDS := checkers cronos crown athena
-BOARD_BUILDS := $(SCREEN_BOARDS)
 
 # Boards that build on the Dot's screenless set: board_biscuit leaves the screen out, their own tag picks the hardware.
 DOT_BOARDS := donut
+
+# Boards with a build of their own. A release publishes each one, and every other board gets the shared build.
+BOARD_BUILDS := $(SCREEN_BOARDS) $(DOT_BOARDS)
 
 TAGS ?=
 PACK ?=
@@ -259,7 +261,7 @@ install-echod: PACK = $(UPX) --lzma -2
 install-echod: $(UPX) ## Install echod into /system/app/echod, built for whatever board is attached
 	@$(MAKE) --no-print-directory device
 	@eval "$$($(BOARD_SH))"; \
-		board=$$(echo "$(BOARD_BUILDS) $(DOT_BOARDS)" | tr ' ' '\n' | grep -x "$$codename" || true); \
+		board=$$(echo "$(BOARD_BUILDS)" | tr ' ' '\n' | grep -x "$$codename" || true); \
 		$(MAKE) --no-print-directory build-echod $${board:+BOARD=$$board} PACK="$(PACK)" || exit 1; \
 		bin=$(BUILD_DIR)/echod$${board:+-$$board}-$(DOT_ARCH); \
 		$(ADB) shell "setprop ctl.stop $$service; sleep 1"; \

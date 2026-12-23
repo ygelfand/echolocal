@@ -53,6 +53,9 @@ type Board struct {
 
 	Codename string
 
+	// OwnBuild is a board whose drivers are compiled in, so the build the other boards share is wrong for it.
+	OwnBuild bool
+
 	Slotted bool
 
 	SystemAsRoot bool
