@@ -89,7 +89,7 @@ The Wi‑Fi network, IP and MAC address, router and DHCP lease, all read-only. C
 | Cast receiver → | Chromecast, with a page per app ([below](#cast-receiver)) | Off | `switch.<device>_playback_cast_receiver` |
 | AirPlay | Mirror the screen and sound from a Mac, iPhone or iPad ([Music and casting](/features/music/#airplay)) | Off | `switch.<device>_playback_airplay` |
 | Intercom → | Calls with other devices ([below](#intercom)) | | |
-| Bluetooth proxy | A Bluetooth LE proxy for Home Assistant | Off | `switch.<device>_bluetooth_proxy` |
+| Bluetooth proxy → | A [Bluetooth LE proxy](/features/bluetooth/) for Home Assistant, and how much radio time it spends scanning: 9, 5, 2 or 1% | Off, 9% | `switch.<device>_bluetooth_proxy`, `select.<device>_bluetooth_scanning` |
 | Bluetooth speaker → | Play from a phone over Bluetooth, and choose between connected devices ([Music and casting](/features/music/#bluetooth-speaker)) | Off | `switch.<device>_bluetooth_speaker` |
 | Camera stream → | RTSP and ONVIF, with a username and password ([below](#camera-stream)) | Off | `switch.<device>_camera_rtsp_server` |
 

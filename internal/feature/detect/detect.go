@@ -76,7 +76,7 @@ func newDetect() *Detect {
 	}
 	e.OnDetect = func(d sharedwake.Detection) {
 		if d.Slot == detect.StopSlot {
-			voice.Get().Interrupt()
+			voice.Get().StopWord()
 			return
 		}
 		voice.Get().Heard(d)

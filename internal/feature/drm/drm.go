@@ -12,6 +12,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/board"
 	"github.com/ygelfand/echolocal/internal/component"
 	"github.com/ygelfand/echolocal/internal/feature/dhcp"
+	"github.com/ygelfand/echolocal/internal/feature/timesync"
 	"github.com/ygelfand/echolocal/internal/hardware/display"
 )
 
@@ -28,6 +29,7 @@ var Get = sync.OnceValue(func() *widevine.Provisioner {
 	return widevine.New(
 		func() *surface.Client { return display.Get().Helper() },
 		dhcp.Get(),
+		timesync.Get(),
 		widevine.L1,
 	)
 })

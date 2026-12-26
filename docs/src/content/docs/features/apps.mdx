@@ -65,6 +65,9 @@ minutes without a touch; **Photos** stays open.
 | **Plex** | `plex` | Your [Plex](#plex) server's movies and shows, played on the device |
 | **Jellyfin** | `jellyfin` | Your [Jellyfin](#jellyfin) server's movies, shows and music, played on the device |
 | **Twitch** | `twitch` | [Twitch](#twitch) live streams and past broadcasts, with chat |
+| **IPTV** | `iptv` | [Live TV, movies and series](#iptv) from your IPTV provider |
+| **Stremio** | `stremio` | [Movies and series](#stremio) from your Stremio addons |
+| **Cast** | `cast` | Control what's [playing on other Cast devices](/features/music/#cast-to-another-device) |
 | **Recipes** | `recipes` | [Recipes](#recipes) from your Mealie server, with a step-by-step cook mode |
 | **Timers** | `timers` | Your [timers](/features/voice/#timers) |
 
@@ -158,8 +161,8 @@ into **Add an item** through the [QR keyboard](/use/settings/#typing-with-a-phon
 
 ## Recipes
 
-Browse and cook from your [Mealie](https://mealie.io) recipes. Set it up under **Settings → Features
-→ Recipes**: the **Mealie server** address and a **Mealie API token**, made in Mealie under your
+Browse and cook from your [Mealie](https://mealie.io) recipes. Set it up under **Settings → Connected
+services → Mealie**: the **Mealie server** address and a **Mealie API token**, made in Mealie under your
 profile's **API Tokens**. Recipes and favorites are read as that user.
 
 **All** lists every recipe and **Favorites** your favorites; the search field finds recipes.
@@ -324,7 +327,7 @@ pick up on another screen.
 Browse your Jellyfin server and watch movies and shows, or play music, on the device itself. It
 needs nothing from Home Assistant.
 
-**Server**: enter your server's address under **Settings → Features → Jellyfin**, for example
+**Server**: enter your server's address under **Settings → Connected services → Jellyfin**, for example
 `192.168.1.10:8096`. The same address is a text entity in Home Assistant. Changing it to a different
 server signs the device out.
 
@@ -364,7 +367,7 @@ Jellyfin decides how each title plays: it sends the file as it is when the devic
 and otherwise converts it on the fly to a size the device can play. Your progress goes back to
 Jellyfin as you watch, so you can pick up in another Jellyfin app.
 
-**Settings** in the bar opens the same page as **Settings → Features → Jellyfin**: the connection
+**Settings** in the bar opens the same page as **Settings → Connected services → Jellyfin**: the connection
 status, the server address, who's signed in, and **Sign out**.
 
 ## Twitch
@@ -412,6 +415,76 @@ show.
 
 **Chat**, **Block ads** and **Claim channel points** start on. They're also on **Settings** in the
 bar, with who's signed in and **Sign out**, and are switches in Home Assistant.
+
+## IPTV
+
+Watch live TV, movies and series from an IPTV provider with an Xtream Codes account. Nothing is
+included: you bring your own account.
+
+Enter the **Server**, **Username** and **Password** from your provider under **Settings → Connected
+services → IPTV**, or in the device's [web page](/use/web/). The same page shows the connection
+status and when the account expires. If your provider only accepts certain players, change **User
+agent**.
+
+The app opens on **Live TV**, **Movies** and **Series**.
+
+- **Live TV** is a channel guide with what's on now and next, when your provider sends a guide. Pick
+  **Favorites**, **All channels** or a category at the top, or search by channel name. Tap a channel
+  to watch it.
+- **Movies** and **Series** have categories and a search. Tap a title for its details and **Play**,
+  or pick a season and episode.
+
+Two more settings on the IPTV page trim a long channel list:
+
+- **Live TV categories**: turn off the categories you don't want in the guide.
+- **Favorites**: search for channels and turn on the ones you want. Hold a favorite and drag it to
+  change the order.
+
+While a channel plays, the button next to the cast button in the top-right corner opens the channel
+list, so you can switch without leaving the video. If the channel carries closed captions, a
+captions button shows in the controls.
+
+Each channel comes in the one format your provider sends. When the device can't play it, such as
+a 4K channel in H.265, a message says so.
+
+Many accounts allow one stream at a time, so a second screen may be refused while the first plays.
+
+**By voice**, say "watch BBC One on IPTV" to an assistant. To leave out "on IPTV", set **Settings →
+Media → Default TV service** (`default_tv_service`) to **IPTV**. Voice needs the
+[companion integration](/start/integration/).
+
+## Stremio
+
+Browse and play movies and series from your [Stremio](https://www.stremio.com) addons. Addons
+supply everything: some list titles, others provide the streams. The device starts with
+Cinemeta, which lists movies and series but has no streams, so add a stream addon to play
+something.
+
+**Add addons** either way:
+
+- **Sign in to Stremio** in the app or under **Settings → Connected services → Stremio**. Go to
+  **link.stremio.com** on your phone or computer and enter the code on the screen, or scan the QR
+  code. The device then uses your account's addons in place of its own list. After changing
+  addons in Stremio, tap **Sync addons**.
+- **Addons** on the same settings page, or in the device's [web page](/use/web/): enter each
+  addon's manifest address, up to 20, in the order to ask them.
+
+The app shows **Continue watching**, then a row for each of your addons' catalogs. Rows with genres
+have a filter. Search looks through every addon that supports it.
+
+Tap a title, then **Play** or an episode, to see its streams with their resolution, format, size and
+addon. The best match for the device is first.
+
+- **Only direct web streams play.** Torrents, YouTube links and links to other services aren't
+  listed. Neither are streams labeled with a format the device can't play.
+- If a stream fails to start, the next ones in the list are tried.
+- When an episode ends, the next one starts, from the same release when there is one.
+- **Subtitles** come from your addons, or from OpenSubtitles when you have no subtitle addon. The
+  captions button in the player steps through the languages and off.
+- **Resume** and **Continue watching** are kept on the device, not in your Stremio account.
+
+**By voice**, say "open Dune on Stremio" to an assistant to go to that title. Voice needs the
+[companion integration](/start/integration/).
 
 ## Mirror
 

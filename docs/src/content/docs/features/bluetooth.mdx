@@ -12,8 +12,8 @@ The proxy is available on the Echo Dot as well as the Echo Shows.
 ## Set it up
 
 1. [Connect the device to Home Assistant](/start/home-assistant/).
-2. Turn on **Settings → Connected services → Bluetooth proxy**, or the **Bluetooth proxy** switch
-   (`bluetooth_proxy`) in Home Assistant.
+2. Turn on **Bluetooth proxy** under **Settings → Connected services → Bluetooth proxy**, or the
+   **Bluetooth proxy** switch (`bluetooth_proxy`) in Home Assistant.
    On the Echo Dot, use Home Assistant or the [web page](/use/web/).
 3. Bring an advertising BLE sensor within range. Home Assistant receives its advertisements through
    the device; add or configure the sensor's own integration in Home Assistant.
@@ -24,12 +24,16 @@ also depends on Home Assistant having an integration for the advertising device.
 
 ## Scanning time
 
-**Bluetooth scanning** (`bluetooth_scan`) in Home Assistant chooses how much radio time scanning
-takes: **9%**, **5%**, **2%** or **1%**. The default is **9%**. Lower values listen less often; a sensor
-that advertises infrequently may take longer to appear or update.
+**Bluetooth scanning** chooses how much radio time scanning takes: **9%**, **5%**, **2%** or **1%**. The
+default is **9%**. Lower values listen less often; a sensor that advertises infrequently may take
+longer to appear or update.
 
-Turning the proxy off stops scanning and its iBeacon advertisement. Changing a proxy setting
-reconnects the ESPHome connection; allow Home Assistant a moment to reconnect.
+Change it under **Settings → Connected services → Bluetooth proxy**, or with `bluetooth_scan` in Home
+Assistant.
+On the Echo Dot, use Home Assistant.
+
+Turning the proxy off stops scanning and its iBeacon advertisement. Turning it on or off reconnects
+the ESPHome connection; allow Home Assistant a moment to reconnect.
 
 ## iBeacon
 

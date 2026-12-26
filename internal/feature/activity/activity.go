@@ -15,6 +15,7 @@ func init() { component.Register(sharedcomponent.Device, Get) }
 const (
 	TurnEvent = "esphome.echolocal_turn"
 	DuckEvent = "esphome.echolocal_duck"
+	StopEvent = "esphome.echolocal_stop_word"
 )
 
 var get = sync.OnceValue(func() *activity.Log {
@@ -26,6 +27,9 @@ var get = sync.OnceValue(func() *activity.Log {
 			component.Fire.Emit(sharedcomponent.Event{Name: DuckEvent, Data: fields})
 		},
 		DuckDB: func() float64 { return config.Get().Media.DuckDB },
+		StopWord: func(fields map[string]string) {
+			component.Fire.Emit(sharedcomponent.Event{Name: StopEvent, Data: fields})
+		},
 	})
 })
 
