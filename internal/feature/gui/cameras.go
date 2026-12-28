@@ -34,6 +34,7 @@ func extendCameras(ui *widgets.UI, o *screens.Options, _ func() *screens.App) {
 		Shell:    featureshell.Get(),
 		Photos:   photos.Get(),
 		Settings: config.PhotosSection,
+		Palette:  ui.Palette,
 		Page:     func() shell.View { return settings.Visuals().Photos() },
 		GPU:      gpu.Get(),
 		Display:  display.Get(),

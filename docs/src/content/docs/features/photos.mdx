@@ -45,6 +45,7 @@ the device's page. Turn on Immich, Google Photos or both; with both on, photos c
    | Setting | Entity | |
    |---|---|---|
    | Albums | `photos_immich_albums` | Album names or ids, separated by commas |
+   | Skip albums | `photos_immich_skip_albums` | Albums to leave out, even when a photo is also in one you chose |
    | Tags | `photos_immich_tags` | Tag names or ids, separated by commas |
    | People | `photos_immich_people` | People's names or ids, separated by commas |
    | Favorites only | `photos_immich_favorites` | Only favorites (default off) |
@@ -75,7 +76,7 @@ never changes anything. A key needs:
 | `asset.read` | Always |
 | `asset.view` | Always |
 | `memory.read` | **Memories first** is on |
-| `album.read` | **Albums** is filled in |
+| `album.read` | **Albums** or **Skip albums** is filled in |
 | `tag.read` | **Tags** is filled in |
 | `person.read` | **People** is filled in |
 | `face.read` | Optional: Fill and Slow pan crop around faces |
@@ -84,10 +85,11 @@ With no filters and **Memories first** off, the first three are enough. A key wi
 also works.
 
 If the key is missing a permission the current settings need, the status names it, for example
-"API key needs memory.read". "Wrong API key" means Immich refused the key itself.
+"API key needs memory.read", and no new Immich photos load until you add it. "Wrong API key" means
+Immich refused the key itself.
 
 The key can access only its Immich user's photos. For restricted access, create it under a user
-with only the intended albums shared. The **Albums** setting filters which photos are displayed
+with only the intended albums shared. **Albums** and **Skip albums** filter which photos are displayed
 without restricting the key's access.
 
 ## Google Photos
@@ -124,7 +126,7 @@ The **Status** row on the Google Photos page, and **Photos Google Photos status*
 
 ## Screen saver
 
-Pick **Photos** as **Visual 1** or **Visual 2** under **Settings → Display → Screen saver**. Three
+Pick **Photos** as **Visual 1** or **Visual 2** under **Settings → Display → Screen saver**. Four
 more settings then appear on that page:
 
 | Setting | Entity | Choices | Default |
@@ -132,6 +134,7 @@ more settings then appear on that page:
 | Next photo every | `select.<device>_screen_screen_saver_next_photo_every` | 10 s, 15 s, 30 s, 1 min, 2 min, 5 min | 30 s |
 | Photo fit | `select.<device>_screen_screen_saver_photo_fit` | See [Fit](#fit) | Slow pan |
 | Transition | `select.<device>_screen_screen_saver_photo_transition` | See [Transition](#transition) | Fade |
+| Photo details | `switch.<device>_screen_screen_saver_photo_details` | See [Photo details](#photo-details) | Off |
 
 ## Photos app
 
@@ -143,6 +146,7 @@ previous or next photo. The corner buttons close it and open the photo settings.
 | Photos app next photo every | `select.<device>_screen_photos_app_next_photo_every` | 5 s, 10 s, 15 s, 30 s, 1 min, 2 min, 5 min, Never | 15 s |
 | Photos app fit | `select.<device>_screen_photos_app_fit` | See [Fit](#fit) | Slow pan |
 | Photos app transition | `select.<device>_screen_photos_app_transition` | See [Transition](#transition) | Fade |
+| Photos app photo details | `switch.<device>_screen_photos_app_photo_details` | See [Photo details](#photo-details) | Off |
 
 ## Wallpaper settings
 
@@ -154,6 +158,22 @@ previous or next photo. The corner buttons close it and open the photo settings.
 | Transition | `select.<device>_screen_wallpaper_transition` | See [Transition](#transition) | Fade |
 | Next wallpaper | `button.<device>_screen_next_wallpaper` (button) | | |
 | Previous wallpaper | `button.<device>_screen_previous_wallpaper` (button) | | |
+
+## Photo details
+
+Shows a photo's description, place, and month and year in a corner of the screen. The screen saver
+and the Photos app each have their own switch, off by default; the wallpaper doesn't show them.
+
+| | Immich | Google Photos |
+|---|---|---|
+| Month and year | Yes | Yes |
+| Place | City and country | No |
+| Description | Yes, shortened to one line | No |
+
+A photo missing one of these shows the rest. On the screen saver, the text moves to another corner
+when the clock or weather is in the way.
+
+Changes made in Immich show the next time the device downloads that photo.
 
 ## Fit
 

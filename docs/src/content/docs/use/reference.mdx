@@ -50,6 +50,7 @@ On the Echo Shows only.
 | Idle clock backing | None | None, Shade, Card | `select.<device>_screen_idle_clock_backing` |
 | Idle clock face | Plain | None, Plain, Stack, Cards, Flip, Analog and 16 more | `select.<device>_screen_idle_clock_face` |
 | Close paused player after | 5 minutes | 1 minute, 3 minutes, 5 minutes, 10 minutes, 15 minutes, Never | `select.<device>_screen_close_paused_player_after` |
+| Screen saver photo details | Off | On, Off | `switch.<device>_screen_screen_saver_photo_details` |
 | Screen saver next photo every | 30 seconds | 10 seconds, 15 seconds, 30 seconds, 1 minute, 2 minutes, 5 minutes | `select.<device>_screen_screen_saver_next_photo_every` |
 | Screen saver photo fit | Slow pan | Auto, Fill, Fit, blurred edges, Fit, plain edges, Framed, Slow pan | `select.<device>_screen_screen_saver_photo_fit` |
 | Screen saver photo transition | Fade | None, Fade, Slide, Zoom, Wipe, Dissolve | `select.<device>_screen_screen_saver_photo_transition` |
@@ -101,15 +102,19 @@ On the Echo Shows only.
 | Weather alerts | Off | On, Off | `switch.<device>_screen_weather_alerts` |
 | Dashboard weather horizontal position | Right | Left, Center, Right | `select.<device>_screen_dashboard_weather_horizontal_position` |
 | Animate dashboard weather | On | On, Off | `switch.<device>_screen_animate_dashboard_weather` |
+| Dashboard weather backing | None | None, Shade, Card | `select.<device>_screen_dashboard_weather_backing` |
 | Weather on dashboard | On | On, Off | `switch.<device>_screen_weather_on_dashboard` |
 | Weather entity | — | Text | On the screen only |
 | Forecast entity | — | Text | On the screen only |
+| Line up dashboard weather with clock | Off | On, Off | `switch.<device>_screen_line_up_dashboard_weather_with_clock` |
 | Dashboard weather look | Compact | Compact, Stack, Icon, Words, Card, Detail | `select.<device>_screen_dashboard_weather_look` |
 | Dashboard weather vertical position | Top | Top, Center, Bottom | `select.<device>_screen_dashboard_weather_vertical_position` |
 | Radar starting range | 200 mi | 50 mi, 100 mi, 200 mi, 300 mi, 400 mi, 600 mi, 800 mi | `select.<device>_screen_radar_starting_range` |
 | Radar source | Auto | Auto, NWS, RainViewer | `select.<device>_screen_radar_source` |
 | Screen saver weather horizontal position | Right | Left, Center, Right | `select.<device>_screen_screen_saver_weather_horizontal_position` |
 | Animate screen saver weather | On | On, Off | `switch.<device>_screen_animate_screen_saver_weather` |
+| Screen saver weather backing | None | None, Shade, Card | `select.<device>_screen_screen_saver_weather_backing` |
+| Line up screen saver weather with clock | Off | On, Off | `switch.<device>_screen_line_up_screen_saver_weather_with_clock` |
 | Screen saver weather look | Compact | Compact, Stack, Icon, Words, Card, Detail | `select.<device>_screen_screen_saver_weather_look` |
 | Screen saver weather vertical position | Top | Top, Center, Bottom | `select.<device>_screen_screen_saver_weather_vertical_position` |
 | Screen saver weather size | Small | Nano, Micro, Mini, Small, Medium, Large | `select.<device>_screen_screen_saver_weather_size` |
@@ -135,6 +140,7 @@ On the Echo Shows only.
 
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
+| Photos app photo details | Off | On, Off | `switch.<device>_screen_photos_app_photo_details` |
 | Photos app next photo every | 15 seconds | 5 seconds, 10 seconds, 15 seconds, 30 seconds, 1 minute, 2 minutes, 5 minutes, Never | `select.<device>_screen_photos_app_next_photo_every` |
 | Photos app fit | Slow pan | Auto, Fill, Fit, blurred edges, Fit, plain edges, Framed, Slow pan | `select.<device>_screen_photos_app_fit` |
 | Photos app transition | Fade | None, Fade, Slide, Zoom, Wipe, Dissolve | `select.<device>_screen_photos_app_transition` |
@@ -155,6 +161,7 @@ On the Echo Shows only.
 | Immich people | — | Text | `text.<device>_screen_immich_people` |
 | Immich quality | Preview | Preview, Full size | `select.<device>_screen_immich_quality` |
 | Immich server | — | Text | `text.<device>_screen_immich_server` |
+| Immich albums to skip | — | Text | `text.<device>_screen_immich_albums_to_skip` |
 | Immich tags | — | Text | `text.<device>_screen_immich_tags` |
 
 ## Calendar
@@ -271,6 +278,7 @@ On the Echo Shows only.
 | Setting | Default | Choices | Entity |
 |---|---|---|---|
 | Password | — | Text | On the screen only |
+| Playlist | — | Text | On the screen only |
 | Server | — | Text | On the screen only |
 | User agent | VLC/3.0.20 LibVLC/3.0.20 | Text | On the screen only |
 | Username | — | Text | On the screen only |
@@ -305,6 +313,7 @@ The first five settings repeat for each of the six dashboards.
 | App ID | — | Text | On the screen only |
 | Dashboard | None | None, Tessera | On the screen only |
 | Icon | Default | Default, View dashboard, View dashboard variant, Home, Floor plan, Sofa and 45 more | On the screen only |
+| Keep loaded | Off | On, Off | On the screen only |
 | Name | — | Text | On the screen only |
 | View | First view | First view | On the screen only |
 | Support Tessera pages without Tessera dashboard selected | Off | On, Off | On the screen only |
