@@ -71,7 +71,7 @@ func caps() []string {
 		c = append(c, "video")
 	}
 	if config.Get().Call.Broadcasts {
-		c = append(c, broadcast.Cap)
+		c = append(c, broadcast.Cap, broadcast.LiveCap)
 	}
 	return c
 }

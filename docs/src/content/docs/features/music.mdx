@@ -62,6 +62,11 @@ The state is a connection/playback diagnostic; a paused group can retain the `pl
 If it stays at `waiting`, check discovery between Music Assistant and the device. Turning
 **Sendspin** off disconnects it and removes its network advertisement.
 
+If the volume slider in Music Assistant moves but the loudness doesn't change, open the device's
+player settings in Music Assistant and set **Volume control** to **Follow protocol**. Music Assistant
+can list the device as an AirPlay player, and **Native volume control** then sends the volume over
+AirPlay while the music plays over Sendspin.
+
 ## Music app (Echo Show)
 
 **Music** in [Apps](/features/apps/) controls Music Assistant on any of its speakers, not only the

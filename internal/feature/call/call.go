@@ -4,8 +4,10 @@ import (
 	"sync"
 
 	sharedcall "github.com/ygelfand/libcountertop/pkg/media/call"
+	"github.com/ygelfand/libcountertop/pkg/media/call/ksintercom"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 
+	"github.com/ygelfand/echolocal/internal/android/firewall"
 	"github.com/ygelfand/echolocal/internal/component"
 	"github.com/ygelfand/echolocal/internal/config"
 	"github.com/ygelfand/echolocal/internal/feature/detect"
@@ -24,6 +26,19 @@ func (c *componentCall) Restore(v config.Config) { c.Calls.Restore(v.Call) }
 var once sync.Once
 var shared *sharedcall.Calls
 
+var Kiosks = sync.OnceValue(func() *ksintercom.Intercom {
+	return ksintercom.New(ksintercom.Options{
+		Settings: config.CallSection,
+		Self:     discovery.Get().Self,
+		Open: func(on bool) error {
+			if !on {
+				return firewall.Close(firewall.Kiosks)
+			}
+			return firewall.Open(firewall.Kiosks, ksintercom.Port)
+		},
+	})
+})
+
 func Get() *sharedcall.Calls {
 	once.Do(func() {
 		d := sharedcall.Dependencies{
@@ -36,6 +51,7 @@ func Get() *sharedcall.Calls {
 			Sound:    device{},
 			Tones:    tones.Get(),
 			Home:     homeassistant.Get(),
+			Exchange: Kiosks(),
 		}
 		front(&d)
 		shared = sharedcall.New(d)

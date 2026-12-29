@@ -37,6 +37,8 @@ var registered = []string{
 	"call_auto_video",
 	"call_broadcasts",
 	"call_incoming",
+	"call_kiosk_key",
+	"call_kiosks",
 	"call_pause_wake",
 	"call_peer",
 	"call_ring",

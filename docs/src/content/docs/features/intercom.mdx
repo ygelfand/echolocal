@@ -65,6 +65,10 @@ talking, up to 30 seconds, and plays on every other device in this home. **"Broa
 ready"** sends the words as speech instead, using the assistant's voice; this needs the
 [EchoLocal integration](/start/integration/).
 
+On an Echo Show, **Intercom → Broadcast to all** is live: hold **Hold to talk** and the other devices
+play your voice as you speak. The page lists who hears you. Tap **Done** when you're finished. A
+device within earshot can echo. Devices on an older version are left out until they're updated.
+
 A device receiving one plays a chime, then the message; an Echo Show also shows who it's from.
 Broadcasts don't play during a call or while an alarm rings. Turn **Receive broadcasts** off to stop
 getting them.
@@ -99,6 +103,52 @@ Assistant:
 
 The **Call** and **Call with** sensors in Home Assistant show the call in progress.
 
+
+## Kiosk Satellite
+
+Call tablets and other devices running [Kiosk Satellite](https://kiosksatellite.com) on your network,
+and take their calls, with audio or video. The Echo Dot takes audio only.
+This is off by default. While it's off, the device doesn't look for kiosks or announce itself to
+them.
+
+<Steps>
+
+1. On the kiosk, open **Settings → Intercom** and turn on **Enable intercom**. Its remote admin has to
+   be on too.
+
+2. On the device, open **Settings → Connected services → Intercom → Kiosk Satellite** and turn on
+   **Kiosk Satellite calls**. On the Echo Dot, use its [web page](/use/web/)
+   or Home Assistant. It makes an **Intercom key** if it has none.
+
+3. Give both the same key. Copy the device's from its [web page](/use/web/), where the eye button
+   shows it, and paste it on the kiosk under **Change key**. Or paste the kiosk's key into
+   **Intercom key** on the device. A key is at least 16 characters.
+
+</Steps>
+
+Kiosks then appear in **Intercom** with your other devices. One that can't be called right now stays
+in the list with the reason:
+
+| Status | Meaning |
+|---|---|
+| **Different key** | The two keys don't match |
+| **Intercom off** | The intercom is off on the kiosk |
+| **Do not disturb** | The kiosk isn't taking calls |
+| **Not answering** | The kiosk can't be reached |
+
+To call from a kiosk, swipe right from the left edge of its screen to open **Quick Controls**, then
+tap **Intercom**.
+
+- **No picture from the kiosk:** turn on **Enable camera** in the kiosk's camera settings. It's off by
+  default. Then answer with **Video**.
+- **No sound from the kiosk:** its **Talk mode** starts as **Push to talk**, which only sends while
+  **Hold to talk** is held. **Hands free** keeps its microphone on.
+- **Encryption** follows the kiosk's **Encrypt communications** setting. There's nothing to set on the
+  device.
+- **Auto-answer** and the [home key](#home-key) don't apply to kiosks: their calls always ring.
+- **Announcements:** a [broadcast](#broadcasts) from the device also plays on the kiosks that are
+  ready, and **Announce to all** on a kiosk plays here. To take them, **Receive broadcasts** and
+  **Incoming calls** both have to be on.
 
 ## Calling from outside your home
 

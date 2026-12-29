@@ -23,7 +23,7 @@ func (s outputSink) FrameAt(t time.Time) uint64 { return s.p.Engine().FrameAt(t)
 
 func newOutput() *core.Output {
 	return core.NewOutput(outputSink{speaker.Get()}, core.Controls{
-		Volume: sharedvolume.For(media.Get().Levels, config.StreamMedia),
+		Volume: sharedvolume.Muting(media.Get().Levels, config.StreamMedia),
 		Media:  media.Get(),
 	})
 }

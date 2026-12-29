@@ -127,6 +127,8 @@ The Wi‑Fi network, IP and MAC address, router and DHCP lease, all read-only. C
 | Ring, Video ring, Ringback | The sounds for an audio call, a video call, and while you wait | Ring, Ring, Ringback | `select.<device>_ring_tone`, `select.<device>_video_ring_tone`, `select.<device>_ringback_tone` |
 | Pause wake word during calls | Don't listen for the wake word on a call | On | `switch.<device>_pause_wake_word_during_calls` |
 | Video stream | Send the camera's main or sub stream | Main | `select.<device>_call_video_stream` |
+| Kiosk Satellite → Kiosk Satellite calls | Call [Kiosk Satellite](/features/intercom/#kiosk-satellite) devices and take their calls | Off | `switch.<device>_kiosk_satellite_calls` |
+| Kiosk Satellite → Intercom key | The key shared with those devices, made when the calls are turned on | | `text.<device>_intercom_key` |
 
 The Echo Show 8 (2nd gen) can send the main or sub stream. Other Echo Shows send the main stream,
 even when Sub is selected.

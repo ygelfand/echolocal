@@ -22,6 +22,7 @@ func callPages() *sharedsettings.CallPages {
 			Shell:      shell.Get(),
 			Controller: call.Get(),
 			Peers:      discovery.Get().Peers,
+			Kiosks:     call.Kiosks().Kiosks,
 			Home:       homeassistant.Get(),
 		},
 	)

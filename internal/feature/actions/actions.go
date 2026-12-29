@@ -15,7 +15,6 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/alarm"
 	"github.com/ygelfand/echolocal/internal/feature/broadcast"
 	"github.com/ygelfand/echolocal/internal/feature/call"
-	"github.com/ygelfand/echolocal/internal/feature/discovery"
 	"github.com/ygelfand/echolocal/internal/feature/homeassistant"
 )
 
@@ -25,7 +24,7 @@ type Actions struct{ reg shared.Registry }
 
 var get = sync.OnceValue(func() *Actions {
 	a := &Actions{}
-	a.reg.Add(call.Get().Action(discovery.Get().Peers, component.Board().CameraWidth > 0))
+	a.reg.Add(call.Get().Action(call.Get().Peers, component.Board().CameraWidth > 0))
 	a.reg.Add(broadcast.Get().Action())
 	a.reg.Add(alarm.Get().VoiceAction())
 	a.reg.Add(activity.Get().VoiceAction())

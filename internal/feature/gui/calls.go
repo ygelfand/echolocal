@@ -11,8 +11,10 @@ import (
 	"github.com/ygelfand/echolocal/internal/component"
 	"github.com/ygelfand/echolocal/internal/config"
 	"github.com/ygelfand/echolocal/internal/feature/apps"
+	"github.com/ygelfand/echolocal/internal/feature/broadcast"
 	"github.com/ygelfand/echolocal/internal/feature/call"
 	"github.com/ygelfand/echolocal/internal/feature/discovery"
+	"github.com/ygelfand/echolocal/internal/feature/privacy"
 	"github.com/ygelfand/echolocal/internal/feature/shell"
 	"github.com/ygelfand/echolocal/internal/feature/volume"
 )
@@ -22,9 +24,12 @@ func extendCalls(look *widgets.UI, o *screens.Options, _ func() *screens.App) {
 		UI:    look,
 		Shell: shell.Get(),
 		Calls: call.Get(),
-		Peers: discovery.Get(),
+		Peers: call.Get(),
 		Voice: sharedvolume.For(volume.Get(), config.StreamVoice),
 		Video: component.Board().CameraWidth > 0,
+		Muted: privacy.Get().MicMuted,
+
+		Broadcast: broadcast.Get(),
 	})
 	apps.Get().Add(calls.App())
 	discovery.Get().Changed.Listen(func(struct{}) { shell.Get().Redraw() })

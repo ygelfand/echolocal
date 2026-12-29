@@ -28,9 +28,10 @@ const (
 	AirPlay     = "ECHOLOCAL_AIRPLAY"
 	Arbitration = "ECHOLOCAL_ARBITRATION"
 	Dial        = "ECHOLOCAL_DIAL"
+	Kiosks      = "ECHOLOCAL_KIOSKS"
 )
 
-var All = []string{API, ADB, Sendspin, Web, Cast, AirPlay, Arbitration, Dial}
+var All = []string{API, ADB, Sendspin, Web, Cast, AirPlay, Arbitration, Dial, Kiosks}
 
 const iface = "wlan0"
 
