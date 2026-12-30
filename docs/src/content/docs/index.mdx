@@ -1,184 +1,154 @@
 ---
 title: EchoLocal
-description: Local wake words, media, intercom, Bluetooth proxying and configurable light effects, with dashboards, apps, casting and cameras on Echo Shows.
+description: Custom Home Assistant firmware for Echo Shows and Dots. No Alexa.
 template: splash
 hero:
   title: EchoLocal
-  tagline: An open-source replacement for Alexa on supported Echos, with Home Assistant Assist, music, intercom and Bluetooth proxying. Echo Shows also support dashboards, touchscreen apps, casting and video calls.
+  tagline: Custom Home Assistant firmware for Echo Shows and Dots. No Alexa.
   image:
-    file: ../../assets/screens/apps.webp
+    file: ../../assets/screens/family.jpg
+    alt: Echo, Lenovo and JBL devices on a desk, all running EchoLocal or LANovo
   actions:
+    - text: Install it
+      link: /start/devices/
+      icon: right-arrow
     - text: Interface gallery
       link: /use/gallery/
       icon: open-book
-    - text: Supported hardware
-      link: '#supported-hardware'
-      icon: right-arrow
       variant: minimal
 ---
 
 import { Image } from 'astro:assets';
-import tessera from '../../assets/screens/tessera.webp';
-import apps from '../../assets/screens/apps.webp';
-import alarm from '../../assets/screens/app-home-alarm.webp';
-import intercom from '../../assets/screens/app-intercom.webp';
-import browser from '../../assets/screens/web-overview.webp';
-import fleet from '../../assets/screens/hacs-fleet.webp';
-import dot from '../../assets/screens/dot-card.webp';
+import video from '../../assets/screens/video.webp';
+import youtube from '../../assets/screens/app-youtube.webp';
+import player from '../../assets/screens/app-media-demo.webp';
+import dashboard from '../../assets/screens/ha-dashboard.webp';
+import intercom from '../../assets/screens/intercom-rooms.webp';
+import calendar from '../../assets/screens/app-calendar.webp';
+import recipe from '../../assets/screens/app-recipes-dish.webp';
 
-EchoLocal uses the Echo's existing microphones, speaker and buttons, plus the screen and camera on
-Shows. It connects to Home Assistant through ESPHome and shares its software with
-[LANovo](https://www.lanovo.link).
+## Runs on
 
-## Supported hardware
-
-| Model | Generation | Codename |
+| Echo | Codename | |
 |---|---|---|
-| Echo Dot | 2nd gen | **biscuit** |
-| Echo Dot | 3rd gen | **donut** (experimental) |
-| Echo | 2nd gen | **radar** (experimental) |
-| Echo Show 5 | 1st gen | **checkers** |
-| Echo Show 5 | 2nd gen | **cronos** |
-| Echo Show 8 | 1st gen | **crown** |
-| Echo Show 8 | 2nd gen | **athena** |
+| Echo Show 8 (2nd gen) | **athena** | |
+| Echo Show 8 (1st gen) | **crown** | |
+| Echo Show 5 (2nd gen) | **cronos** | |
+| Echo Show 5 (1st gen) | **checkers** | |
+| Echo Dot (2nd gen) | **biscuit** | |
+| Echo Dot (3rd gen) | **donut** | Experimental |
+| Echo (2nd gen) | **radar** | Experimental |
 
-Other models aren't supported. Unlocking differs by model and generation.
-[Hardware details and unlock guides →](/start/devices/)
+[What each Echo can do →](/start/devices/)
 
-## Voice, audio and intercom on Dot and Show
+Have a Lenovo Smart Display? See [LANovo](https://www.lanovo.link). The two work together.
 
-- **[Assist](/features/voice/):** on-device wake-word detection, independent Home Assistant
-  pipelines, custom wake words and feedback, and a stop word without a wake word. Pipelines can be
-  local or cloud-based.
-- **[Music](/features/music/):** Home Assistant media playback, Music Assistant through Sendspin,
-  custom tones and background sounds. Shows also have a Bluetooth speaker mode and AirPlay
-  mirroring; Chromecast is experimental. Dot casting supports YouTube and YouTube Music audio.
-- **[Calls and broadcasts](/features/intercom/):** audio intercom across EchoLocal and LANovo,
-  browser calling, configurable auto-answer and recorded household announcements.
-- **[Timers and alarms](/features/messages/):** saved schedules, voice management, custom sounds
-  and snooze. Shows also offer wake light and on-screen layouts.
-- **[Bluetooth LE proxy and iBeacon](/features/bluetooth/):** relay BLE devices to Home Assistant and support room
-  presence.
+## Every Echo
 
-## Echo Dot: light-ring effects and physical controls
+- **[Talk to it.](/features/voice/)** Say a wake word and your own Assist pipeline answers. Run two
+  assistants with different wake words, and let it
+  [recognize who is speaking](/features/voice/#voice-match).
+- **[Play music](/features/music/)** from Music Assistant, cast YouTube Music from your phone, or send
+  the sound to a [Bluetooth speaker](/features/music/#bluetooth-headphones-and-speakers).
+- **[Call another room](/features/intercom/)**, or broadcast to the whole house.
+- **[Timers and alarms](/features/messages/)**, and a [sound machine](/features/music/#sound-machine)
+  for the night.
+- **[A Bluetooth proxy](/features/bluetooth/)** for Home Assistant.
+- **[Every setting in a browser.](/use/web/)**
 
-<div class="showcase">
-<div>
+## Echo Dot
 
-The [light ring](/use/dot/#the-light-ring) is a Home Assistant light with individually controllable
-segments. Choose effects for listening, thinking, replies and calls; use room-reactive effects or
-control the ring in automations.
+Your [light ring](/use/dot/#the-light-ring) is a Home Assistant light, with effects that can move to
+the sound in the room. The [buttons](/use/dot/#buttons) trigger automations: press, hold, double tap
+or triple tap.
 
-[Buttons](/use/dot/#buttons) handle volume, mute, assistant activation, calls and alarm controls.
-Their events are also available to Home Assistant automations.
+## Echo Show
 
-The Dot has the same [browser settings, alarms, calls and broadcasts](/use/web/) as screened
-devices, without the screen preview. The optional integration adds a device card and shared Fleet
-management.
+### Watch
 
-[Dot controls and the complete effect list →](/use/dot/)
+[YouTube](/features/apps/#youtube), [Twitch](/features/apps/#twitch), [Plex](/features/apps/#plex),
+[Jellyfin](/features/apps/#jellyfin), [Stremio](/features/apps/#stremio) and
+[IPTV](/features/apps/#iptv) run on the Show itself. You can also
+[cast to it](/features/music/#chromecast) from your phone, mirror an iPhone, iPad or Mac with
+[AirPlay](/features/music/#airplay), or [send what's playing](/features/music/#cast-to-another-device)
+to a TV.
 
-</div>
-<figure>
-<Image src={dot} alt="The Echo Dot device card in Home Assistant" />
-<figcaption>Dot controls in Home Assistant.</figcaption>
-</figure>
+<div class="shots">
+<Image src={video} alt="Big Buck Bunny playing full screen" />
+<Image src={youtube} alt="The YouTube app with search results for cooking" />
 </div>
 
-## Echo Show: native dashboards and Tessera
+### Listen
 
-<div class="showcase flip">
-<div>
+Browse [Music Assistant](/features/music/#music-app-echo-show), group speakers, tune in to internet
+radio, or use the Show as a [Bluetooth speaker](/features/music/#bluetooth-speaker).
 
-The [native dashboard](/use/dashboards/) combines a clock and weather with tabs for lights,
-switches, cameras, doorbells and your home alarm. Add photo wallpaper and choose the controls to
-show.
+<Image src={player} alt="The player with cover art and the queue" class="screen-wide" />
 
-[Rings](/use/dashboards/#rings) lays out your home as rings of floors, rooms, device types and
-devices: tap to zoom in, and tap a device to control it.
+### Run the house
 
-[Tessera](/use/dashboards/#tessera) runs custom pages designed in Home Assistant, with climate,
-energy, sensors, media and home-control tiles, drawn by Tessera's own screen software.
+[Lights](/use/dashboards/#lights-and-switches), cameras, [doorbells](/features/doorbell/) with two-way
+audio, [thermostats](/features/thermostat/) and the [alarm panel](/features/home-alarm/), all from Home
+Assistant. Put your own Home Assistant dashboard on the screen, or use a built-in one:
+[Native, Tessera or Rings](/use/dashboards/).
 
-Pick [UI styles and themes](/use/styles/), [clock faces](/use/gallery/#clock-faces) and
-[screen savers](/use/screen-saver/) with photos, clocks and audio-reactive visuals.
+<Image src={dashboard} alt="A Home Assistant dashboard on the screen, with lights, climate, doors, the alarm, weather, music and a vacuum" class="screen-wide" />
 
-</div>
-<figure>
-<Image src={tessera} alt="A landscape Tessera dashboard with weather, clock, temperature, media and home controls" />
-<figcaption>Tessera with demonstration entities.</figcaption>
-</figure>
-</div>
+### Call another room
 
-## Echo Show apps
+[Video calls](/features/intercom/) between any two displays, Echo or Lenovo, over your own network. A
+Smart Clock has no camera, so it only shows the other side. Echo Dots are audio only. You can also
+[broadcast](/features/intercom/#broadcasts) to every room at once.
 
-<Image src={apps} alt="All Echo Show apps: Media, Alarms, Calendar, Intercom, Cameras, Doorbell, Photos, Home alarm, Lights, Switches, Mirror, Radar, Radio and Shopping list" />
+<Image src={intercom} alt="The Intercom page, with a card for each room and buttons to call it with audio or video" class="screen-wide" />
 
-[Apps](/features/apps/) include a calendar, shopping list, internet radio, animated weather radar,
-lights and switches. Keep favourites in the dock. View Home Assistant cameras, open a photo
-library, or use the built-in camera as a mirror.
+### Visuals
 
-The [Home alarm](/features/home-alarm/) app shows zones, a keypad and panel controls, with a choice
-of designs and entry-delay alerts. [Doorbells](/features/doorbell/) have event history and
-on-screen notifications. [Photos](/features/photos/) can come from Immich or Google Photos.
+[33 of them](/use/visuals/), reacting while it listens, answers or plays music:
 
-## Video calls, cameras and screen control
-
-<div class="showcase">
-<div>
-
-Shows add [video intercom](/features/intercom/) and [camera streaming](/features/camera/): RTSP,
-ONVIF discovery and Home Assistant snapshots. Physical microphone mute also cuts the camera.
-
-Use the [browser interface](/use/web/) for live screen control, QR pairing and phone keyboard
-input, as well as settings, calls, broadcasts and logs. Export or import portable settings from
-the Developer page.
-
-Automations can show [messages, timers and alarms](/features/messages/), open camera feeds and
-display [doorbell events](/features/doorbell/).
-
-</div>
-<figure>
-<Image src={intercom} alt="The intercom directory with audio and video controls for EchoLocal and LANovo devices" />
-<figcaption>Calls across EchoLocal and LANovo.</figcaption>
-</figure>
+<div class="shots three">
+<img src="/visuals/paint-splash.webp" alt="The Paint Splash visual" width="640" height="400" loading="lazy" />
+<img src="/visuals/fireworks.webp" alt="The Fireworks visual" width="640" height="400" loading="lazy" />
+<img src="/visuals/ribbons.webp" alt="The Ribbons visual" width="640" height="400" loading="lazy" />
 </div>
 
-## Home Assistant integration and Fleet
+### And a lot more
 
-ESPHome exposes settings, sensors, button events and playback. The optional
-[EchoLocal integration](/start/integration/) adds device cards, a shared dashboard, Fleet comparison
-and settings sync, wake-word and tone management, activity recordings, and voice actions for
-calls, broadcasts and alarms. It supports [LANovo displays](https://www.lanovo.link) too.
-
-<div class="home-screenshots">
-<figure><Image src={alarm} alt="Home-alarm keypad and zone status on an Echo Show" /><figcaption>[Home alarm](/features/home-alarm/)</figcaption></figure>
-<figure><Image src={browser} alt="Device overview and screen preview in a browser" /><figcaption>[Browser controls](/use/web/)</figcaption></figure>
-<figure><Image src={fleet} alt="Fleet management for EchoLocal and LANovo devices" /><figcaption>[Fleet management](/start/integration/#fleet)</figcaption></figure>
+<div class="shots">
+<Image src={calendar} alt="The Calendar app showing a month" />
+<Image src={recipe} alt="A recipe with its photo, ingredients and steps" />
 </div>
 
-## Interface gallery
+- A family [calendar, shopping list, weather radar and recipes](/features/apps/) from Mealie
+- Your [photos](/features/photos/) from Immich or Google Photos
+- [Clock faces](/use/gallery/#clock-faces), [styles and color themes](/use/styles/), and
+  [screen savers](/use/screen-saver/)
+- [Messages](/features/messages/) from your automations
+- The Show's [camera](/features/camera/) in Home Assistant, Frigate or Blue Iris
+- [Live control of the screen](/use/web/#screen-control) from a browser
 
-The [interface gallery](/use/gallery/) groups dashboards, apps, media, photo settings, saved alarms,
-home-alarm designs, calls, browser controls and Fleet. It includes clock faces, UI styles, themes,
-message layouts, timer layouts and audio visuals, with names and links to their guides.
+The optional [EchoLocal integration](/start/integration/) adds device cards, voices, wake words, and
+settings copied between devices, on every Echo.
 
-## Installation
+[See every screen, clock face and visual in the interface gallery →](/use/gallery/)
 
-You need Home Assistant, a supported Echo and USB access. Unlock the Echo first. Keep Fire OS
-installed; EchoLocal uses its vendor hardware support.
+New features land all the time. See the [latest release](https://github.com/ygelfand/echolocal/releases/latest).
 
-1. [Identify the Echo and follow its unlock guide](/start/devices/).
+## Install it
+
+You need Home Assistant, one of the Echos above and a USB cable. The Echo has to be unlocked first.
+Keep Fire OS installed; EchoLocal uses its hardware support.
+
+1. [Check your Echo and its unlock guide](/start/devices/).
 2. [Prepare the device](/start/before/), then [install EchoLocal](/start/install/).
 3. [Connect it to Home Assistant](/start/home-assistant/).
 
-Updates and installation of older releases are available through Home Assistant and the
-[control harness](/features/updates/), or from Settings on a Show.
+After that it [updates](/features/updates/) from Home Assistant, or from Settings on a Show.
 
 ## Source and community
 
 [Source and issues](https://github.com/ygelfand/echolocal) · [Releases](https://github.com/ygelfand/echolocal/releases) ·
 [Discord](https://discord.gg/efWnv89pg2)
 
-EchoLocal and [LANovo](https://www.lanovo.link) use the shared
-[libcountertop](https://github.com/ygelfand/libcountertop) library.
+EchoLocal and [LANovo](https://www.lanovo.link) are built on the same library,
+[libcountertop](https://github.com/ygelfand/libcountertop).

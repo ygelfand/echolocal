@@ -5,7 +5,7 @@ description: Calls and broadcasts between devices on your network.
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
-import intercom from '../../../assets/screens/show-intercom.png';
+import intercom from '../../../assets/screens/intercom-rooms.webp';
 import call from '../../../assets/screens/hacs-call.png';
 
 **Intercom** lists every EchoLocal device and every [LANovo](https://www.lanovo.link) device on
@@ -15,7 +15,9 @@ your network, found automatically. Open it from the dock or the Apps screen on a
 
 ## Calls
 
-Tap the phone button for audio or the camera button for video. Video needs a camera on both ends.
+Tap the phone button for audio or the camera button for video. Video works between any two displays.
+A Smart Clock has no camera, so it shows the other side and sends only sound.
+
 During a call, use the microphone, camera and hang-up buttons to mute audio, turn off video or end
 the call.
 
@@ -30,7 +32,7 @@ it can do: calls, video calls, broadcasts, settings sync.
 ## Calling by voice
 
 With the [EchoLocal integration](/start/integration/) installed, say **"call the kitchen"** (or
-"ring", "intercom") to any assistant. Between two devices with cameras, **"video call the
+"ring", "intercom") to any assistant. Between two displays, **"video call the
 kitchen"** starts a video call. The name doesn't have to be exact; the closest match is called.
 Turn either off with the [voice triggers](/features/voice/#voice-triggers).
 

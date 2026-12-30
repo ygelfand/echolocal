@@ -64,22 +64,19 @@ var Get = sync.OnceValue(func() Camera {
 			Main:        b.CameraSizes,
 			MainDefault: fmt.Sprintf("%dx%d", b.CameraWidth, b.CameraHeight),
 		},
-		StillOnKeyframe: true,
-		Open:            func(c camerafeed.Config) (session.Transport, error) { return mtkcamera.Open(c) },
-		Muted:           privacy.CutsCamera,
-		Covered:         func() bool { return buttons.Get().Covered() },
-		Restart:         func() error { return prop.Restart(layout.CameraService) },
-		Saved:           func() schema.Camera { return config.Get().Camera },
-		Writer:          func() schema.CameraWriter { return config.Set().Camera() },
-		Device:          component.DeviceCamera,
+		Open:    func(c camerafeed.Config) (session.Transport, error) { return mtkcamera.Open(c) },
+		Muted:   privacy.CutsCamera,
+		Covered: func() bool { return buttons.Get().Covered() },
+		Restart: func() error { return prop.Restart(layout.CameraService) },
+		Saved:   func() schema.Camera { return config.Get().Camera },
+		Writer:  func() schema.CameraWriter { return config.Set().Camera() },
+		Device:  component.DeviceCamera,
 	}
 	if b.SubWidth > 0 {
 		o.Streams.Sub = subWidths
 		o.Streams.SubDefault = b.SubWidth
 	}
 	if b.NativeAPI >= 26 {
-		o.StillOnKeyframe = false
-		o.Turn = func() int { return 0 }
 		o.Vendor.Levels = false
 		o.Vendor.Sliders = true
 		o.Vendor.ISOs = nil

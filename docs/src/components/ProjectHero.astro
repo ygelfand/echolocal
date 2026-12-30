@@ -20,8 +20,7 @@ const screenshot = image && 'file' in image ? image.file : undefined;
 			</div>
 		</div>
 		<a class="hero-preview" href="/use/gallery/" aria-label="Explore the interface gallery">
-			<Image src={screenshot} width={screenshot.width} height={screenshot.height} alt={image?.alt || 'The touchscreen app launcher'} loading="eager" />
-			<span>Apps, dashboards and appearance options <span aria-hidden="true">→</span></span>
+			<Image src={screenshot} width={screenshot.width} height={screenshot.height} alt={image?.alt || ''} loading="eager" />
 		</a>
 	</section>
 ) : <DefaultHero />}
@@ -41,8 +40,8 @@ const screenshot = image && 'file' in image ? image.file : undefined;
 		color: var(--sl-color-white);
 	}
 	.tagline {
-		margin-top: 1.5rem;
-		font-size: var(--sl-text-lg);
+		margin-top: 1rem;
+		font-size: var(--sl-text-xl);
 		color: var(--sl-color-gray-2);
 	}
 	.actions {
@@ -50,20 +49,13 @@ const screenshot = image && 'file' in image ? image.file : undefined;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 1rem 1.5rem;
-		margin-top: 2rem;
+		margin-top: 1.5rem;
 	}
-	.hero-preview {
+	.hero-preview { display: block; }
+	.hero-preview img {
 		display: block;
-		padding: 1rem;
-		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.75rem;
-		background: var(--sl-color-gray-6);
-		text-decoration: none;
-		color: var(--sl-color-text-accent);
-	}
-	.hero-preview img { width: 100%; height: auto; }
-	.hero-preview > span { display: block; margin-top: 1rem; font-size: var(--sl-text-sm); }
-	@media (min-width: 50rem) {
-		.project-hero { grid-template-columns: 1fr 1fr; gap: 3rem; padding-block: 3rem 4rem; }
+		width: 100%;
+		height: auto;
+		border-radius: 1rem;
 	}
 </style>

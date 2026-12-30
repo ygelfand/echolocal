@@ -21,13 +21,13 @@ import (
 
 func extendCalls(look *widgets.UI, o *screens.Options, _ func() *screens.App) {
 	calls := callview.New(callview.Options{
-		UI:    look,
-		Shell: shell.Get(),
-		Calls: call.Get(),
-		Peers: call.Get(),
-		Voice: sharedvolume.For(volume.Get(), config.StreamVoice),
-		Video: component.Board().CameraWidth > 0,
-		Muted: privacy.Get().MicMuted,
+		UI:     look,
+		Shell:  shell.Get(),
+		Calls:  call.Get(),
+		Peers:  call.Get(),
+		Voice:  sharedvolume.For(volume.Get(), config.StreamVoice),
+		Camera: component.Board().CameraWidth > 0,
+		Muted:  privacy.Get().MicMuted,
 
 		Broadcast: broadcast.Get(),
 	})
