@@ -16,7 +16,6 @@ import (
 
 	"github.com/ygelfand/echolocal/internal/config"
 	"github.com/ygelfand/echolocal/internal/feature/assistant"
-	"github.com/ygelfand/echolocal/internal/feature/cameras"
 	"github.com/ygelfand/echolocal/internal/feature/homeassistant"
 	"github.com/ygelfand/echolocal/internal/feature/shell"
 	"github.com/ygelfand/echolocal/internal/feature/visuals"
@@ -30,7 +29,7 @@ const pictureWait = 15 * time.Second
 var People = sync.OnceValue(func() *avatar.Book {
 	b := avatar.NewBook(avatar.HomeAssistant{
 		Entities: homeassistant.Get(),
-		Site:     cameras.Site(),
+		Site:     homeassistant.Site(),
 		Client:   fetch.Client(pictureWait),
 	}, shell.Get().Redraw)
 	homeassistant.Get().Changed.Listen(func(a ha.Access) {

@@ -13,8 +13,8 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/homeassistant/musicassistant"
 
 	"github.com/ygelfand/echolocal/internal/feature/apps"
-	"github.com/ygelfand/echolocal/internal/feature/cameras"
 	"github.com/ygelfand/echolocal/internal/feature/discovery"
+	"github.com/ygelfand/echolocal/internal/feature/homeassistant"
 	"github.com/ygelfand/echolocal/internal/feature/media"
 	"github.com/ygelfand/echolocal/internal/feature/product"
 	"github.com/ygelfand/echolocal/internal/feature/sendspin"
@@ -29,7 +29,7 @@ func extendMusic(look *widgets.UI, o *screens.Options, app func() *screens.App) 
 		Music:  musicassistant.BuildMusic(product.Get(), sendspin.ClientID),
 		Peers:  discovery.Get(),
 		Logo:   sharedsettings.Themed(ui.Logo().Light, ui.Logo().Dark),
-		Site:   cameras.Site().URL,
+		Site:   homeassistant.Site().URL,
 		Client: fetch.Client(musicapp.FetchTime),
 		Gate:   func(w *gogui.Window) gogui.View { return app().Gate(w) },
 		Redraw: func() { shell.Get().Redraw() },

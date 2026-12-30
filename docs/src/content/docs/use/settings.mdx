@@ -78,6 +78,7 @@ The Wi‑Fi network, IP and MAC address, router and DHCP lease, all read-only. C
 | Web access → | The address of the [web page](/use/web/), the admin password, and the certificate in use | | `text.<device>_frontend_admin_password`, `sensor.<device>_frontend_certificate` |
 | Verify certificates | Check TLS certificates on downloads: updates, wake words, photos, radar | On | `switch.<device>_verify_certificates` |
 | Download through Home Assistant | For a device without internet access: updates, the cast engine, speech models and wake word packs download through Home Assistant. Needs the [EchoLocal integration](/start/integration/) and **Allow the device to perform Home Assistant actions** in the device's ESPHome integration options. Photos, radar and other downloads still go directly | Off | `switch.<device>_download_through_home_assistant` |
+| Home Assistant URL | The address the device uses for Home Assistant, such as `http://homeassistant.local:8123`. Set it when the one found on your network can't be reached from the device. Links Home Assistant sends to its own addresses, such as spoken replies and media, are fetched from it too | Empty: found on your network | `text.<device>_home_assistant_url` |
 
 ## Connected services
 

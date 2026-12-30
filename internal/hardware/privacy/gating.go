@@ -26,7 +26,13 @@ func (g gating) Get() (bool, error) {
 
 func (gating) HardwareToggles() bool { return true }
 
-func (gating) Lag() time.Duration { return 500 * time.Millisecond }
+// Checkers' state file reads 2 for up to 1.1 s while a cut is under way.
+func (g gating) Lag() time.Duration {
+	if cutting, err := reads(g.state(), "2"); err == nil && cutting {
+		return 1500 * time.Millisecond
+	}
+	return 500 * time.Millisecond
+}
 
 // Checkers' kernel learns the latch is set only from a write to enable; cronos ignores a write while cut.
 func (g gating) Set(muted bool) error {

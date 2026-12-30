@@ -4,6 +4,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/ygelfand/echolocal/internal/config"
 )
 
 type gated struct {
@@ -35,6 +37,27 @@ func (g *gated) Set(cut bool) error {
 func (g *gated) Toggle() (bool, error) { panic("the hardware toggles this one") }
 func (*gated) HardwareToggles() bool   { return true }
 func (*gated) Lag() time.Duration      { return 60 * time.Millisecond }
+
+type slow struct{ gated }
+
+func (s *slow) Set(bool) error {
+	time.AfterFunc(10*time.Millisecond, s.flip)
+	return nil
+}
+
+func TestARestoredMuteIsReadOnceItHasLanded(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+
+	m := build()
+	m.line = &slow{}
+
+	var c config.Config
+	c.Microphone.Muted = true
+	m.Restore(c)
+	if !m.sw.Get() {
+		t.Error("the switch says the microphones are live")
+	}
+}
 
 func TestAReportOfOurOwnMuteChangesNothing(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())

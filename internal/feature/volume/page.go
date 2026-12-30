@@ -3,7 +3,6 @@ package volume
 import (
 	"sync"
 
-	"github.com/ygelfand/libcountertop/pkg/display/idleview"
 	sharedshell "github.com/ygelfand/libcountertop/pkg/display/shell"
 	sharedview "github.com/ygelfand/libcountertop/pkg/display/volume"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
@@ -43,12 +42,9 @@ func page() *sharedshell.Page {
 func Page() sharedshell.View { return page() }
 
 func showing(s config.Stream) bool {
-	top := shell.Get().Top()
-	if top == sharedshell.View(page()) {
-		return true
-	}
-	_, idle := top.(*idleview.View)
-	return idle && s == config.StreamMedia && tessera.Firmware().SaverUp()
+	return sharedview.Showing(shell.Get().Top(), page(), s, func() bool {
+		return tessera.Firmware().SaverUp()
+	})
 }
 
 type chimes struct{}

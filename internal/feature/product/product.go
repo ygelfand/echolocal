@@ -18,6 +18,7 @@ var get = sync.OnceValue(func() sharedproduct.Context {
 		Site:       "github.com/ygelfand/echolocal",
 		StateDir:   layout.StateDir,
 		Controller: homeassistant.Get(),
+		HomeSite:   homeassistant.Site(),
 		States:     states.Get(),
 		Settings:   &component.Settings,
 		Redraw:     redraw,

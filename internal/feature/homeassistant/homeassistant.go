@@ -3,6 +3,7 @@ package homeassistant
 import (
 	"sync"
 
+	"github.com/ygelfand/libcountertop/pkg/fetch"
 	sharedha "github.com/ygelfand/libcountertop/pkg/homeassistant"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 
@@ -19,4 +20,13 @@ var get = sync.OnceValue(func() *sharedha.Controller {
 
 func Get() *sharedha.Controller { return get() }
 
-func init() { component.Register(sharedcomponent.Device, Get, sharedcomponent.Order(5)) }
+var Site = sync.OnceValue(func() *sharedha.Site {
+	s := &sharedha.Site{Setting: func() string { return config.Get().Network.HomeURL }}
+	fetch.Readdressing(s.Readdress)
+	return s
+})
+
+func init() {
+	component.Register(sharedcomponent.Device, Get, sharedcomponent.Order(5))
+	component.Register(sharedcomponent.Network, Site)
+}

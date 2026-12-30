@@ -171,6 +171,8 @@ func (m *Mute) Restore(c config.Config) {
 	want := c.Microphone.Muted
 	if err := m.line.Set(want); err != nil {
 		slog.Error("setting mute failed", "muted", want, "err", err)
+	} else {
+		m.await(!want)
 	}
 	m.settled(false)
 	slog.Info("restored", "what", "microphone mute", "muted", m.sw.Get(), "asked", want)

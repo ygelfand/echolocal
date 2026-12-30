@@ -40,7 +40,13 @@ func onRail()                { apps.Get().Add(card().App()) }
 func init() {
 	component.Register(
 		sharedcomponent.Device,
-		func() *sharedcard.Card { c := card(); onRail(); Get().Begun.Listen(c.Began); return c },
+		func() *sharedcard.Card {
+			c := card()
+			onRail()
+			Get().Begun.Listen(c.Began)
+			Get().Presented.Listen(c.Present)
+			return c
+		},
 		sharedcomponent.Order(39),
 		component.Needs(board.Panel),
 	)

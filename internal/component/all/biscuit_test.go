@@ -120,6 +120,7 @@ var registered = []string{
 	"mute_sound",
 	"mute_voice",
 	"network_home_key",
+	"network_home_url",
 	"network_via_home",
 	"noise_layer_1",
 	"noise_layer_2",
