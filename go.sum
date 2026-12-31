@@ -323,10 +323,10 @@ github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e h1:JVG44RsyaB9T2KIHavM
 github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e/go.mod h1:RbqR21r5mrJuqunuUZ/Dhy/avygyECGrLceyNeo4LiM=
 github.com/ygelfand/go-esphome-device v0.0.25 h1:EXvIBEmn5ds1wMl62yhzt9aAY3h33rpibRhnkab8ZPk=
 github.com/ygelfand/go-esphome-device v0.0.25/go.mod h1:wCDvFZ4VYe1sq+pOQz7NhbELA1HwvcNrCxdle+hjZcs=
-github.com/ygelfand/libcountertop v0.1.1-0.20261231041235-e120a18154b8 h1:EVHj2lS8g3GKXpuciwgHR/IAT91j8CupsvShkBKIPtQ=
-github.com/ygelfand/libcountertop v0.1.1-0.20261231041235-e120a18154b8/go.mod h1:f0+21OKj6ZJoUJ/+n8kFQsqHGbdCcnY/UT5yhrPA2yk=
-github.com/ygelfand/plexgo v0.31.8 h1:I0yFIyQoTKgXYqMN2QcEDie2lNgbLQKJaJUCYiYSKy8=
-github.com/ygelfand/plexgo v0.31.8/go.mod h1:2ktmVeO5LOHt63ym3KlyMOTr+J0bWCj07Y5jKcyvY+Q=
+github.com/ygelfand/libcountertop v0.1.1-0.20261231210138-c63c4ffcb5d7 h1:fPk4ChfI5RP0mnj+ltO3Aa86HFF2MVAu76yW+lTnKW8=
+github.com/ygelfand/libcountertop v0.1.1-0.20261231210138-c63c4ffcb5d7/go.mod h1:wUbTp8khGvqV86eoDVh6Y4rZrUjpQs22A+uI11jdc50=
+github.com/ygelfand/plexgo v0.31.10 h1:Q2GNrKJrr5owAzJRYu/9Md50PeXzb7nBqCS7fc6Z2TY=
+github.com/ygelfand/plexgo v0.31.10/go.mod h1:2ktmVeO5LOHt63ym3KlyMOTr+J0bWCj07Y5jKcyvY+Q=
 github.com/ygelfand/reolinkproxy v0.0.0-20261026000641-3a2fddcfed4f h1:am3mVXsua7qzoNwvd1UYBZf7EIx8ZkhPeCLw1DqlAiY=
 github.com/ygelfand/reolinkproxy v0.0.0-20261026000641-3a2fddcfed4f/go.mod h1:jvxG4yqkSOqNZ2CjC6cbD8uM0upQmt9yntM+2lu5WTY=
 github.com/yuin/goldmark v1.8.7 h1:XT/tNqCIbabh0ln675w4x3dv04kQBKi8NwYqi9IJaxI=

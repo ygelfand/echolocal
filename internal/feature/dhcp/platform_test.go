@@ -9,15 +9,17 @@ import (
 func TestOnlyADHCPClientThatSurvivesIsToldTheHostname(t *testing.T) {
 	for _, c := range []struct {
 		board board.Board
+		sdk   string
 		want  bool
 	}{
-		{board.Biscuit, true},
-		{board.Radar, true},
-		{board.Donut, false},
-		{board.Checkers, false},
+		{board.Biscuit, "25", true},
+		{board.Biscuit, "22", false},
+		{board.Radar, "25", true},
+		{board.Donut, "25", false},
+		{board.Checkers, "25", false},
 	} {
-		if got := tellsDHCP(c.board); got != c.want {
-			t.Errorf("%s: tellsDHCP = %v, want %v", c.board.Codename, got, c.want)
+		if got := tellsDHCP(c.board, c.sdk); got != c.want {
+			t.Errorf("%s on SDK %s: tellsDHCP = %v, want %v", c.board.Codename, c.sdk, got, c.want)
 		}
 	}
 }

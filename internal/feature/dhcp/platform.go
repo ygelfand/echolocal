@@ -12,6 +12,7 @@ import (
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 	"github.com/ygelfand/libcountertop/pkg/runtime/service"
 
+	"github.com/ygelfand/echolocal/internal/android/prop"
 	"github.com/ygelfand/echolocal/internal/board"
 	"github.com/ygelfand/echolocal/internal/component"
 	"github.com/ygelfand/echolocal/internal/layout"
@@ -29,11 +30,20 @@ func init() {
 
 func (Platform) Name() string { return "dhcpcd hostname" }
 
+// Fire OS 5's dhcpcd 5.5.6 runs with no control socket.
+const fireOS5 = "22"
+
 // A board with the Wifi cap leases its address through Client.
-func tellsDHCP(b board.Board) bool { return !b.Has(board.Wifi) && !b.DHCPAborts }
+func tellsDHCP(b board.Board, sdk string) bool {
+	return !b.Has(board.Wifi) && !b.DHCPAborts && sdk != fireOS5
+}
 
 func (Platform) Run(ctx context.Context) error {
-	if !tellsDHCP(component.Board()) {
+	sdk, err := prop.Get("ro.build.version.sdk")
+	if err != nil {
+		return err
+	}
+	if !tellsDHCP(component.Board(), sdk) {
 		return nil
 	}
 
