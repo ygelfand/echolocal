@@ -54,6 +54,7 @@ var (
 	TwitchSection          = sections.Twitch
 	IPTVSection            = sections.IPTV
 	StremioSection         = sections.Stremio
+	BrowserSection         = sections.Browser
 
 	LiftSection = storage.Bind(
 		func() *storage.Store[Config] { return store().Store },

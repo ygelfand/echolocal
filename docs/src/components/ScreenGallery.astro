@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import apps from '../assets/screens/apps.webp';
+import weather from '../assets/screens/app-weather.webp';
 import shopping from '../assets/screens/app-shopping.webp';
 import radio from '../assets/screens/app-radio-browse.webp';
 import media from '../assets/screens/app-media-demo.webp';
@@ -43,6 +44,7 @@ const groups = {
 	],
 	apps: [
 		{ image: apps, title: 'Apps', detail: 'The complete app launcher; stars keep favourites in the dock.', href: '/features/apps/' },
+		{ image: weather, title: 'Weather', detail: 'The hours of a day as one moving picture, with the week below.', href: '/features/apps/#weather' },
 		{ image: shopping, title: 'Shopping list', detail: 'Add and check off items in a Home Assistant to-do list.', href: '/features/apps/#shopping-list' },
 		{ image: alarm, title: 'Home alarm', detail: 'Alarm state, zones, keypad and supported panel actions.', href: '/features/home-alarm/' },
 	],

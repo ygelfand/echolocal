@@ -31,4 +31,4 @@ func idlePages() *sharedpages.IdlePages {
 	)
 }
 
-func WeatherEntities() *sharedshell.Page { return idlePages().WeatherEntities() }
+func WeatherPage() *sharedshell.Page { return idlePages().Weather() }

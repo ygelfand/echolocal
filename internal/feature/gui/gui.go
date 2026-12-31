@@ -113,11 +113,11 @@ var Get = sync.OnceValue(func() *screens.App {
 		Forecast:  weather.Get(),
 		Warnings:  nws.Get(),
 
-		WeatherEntities: func() shell.View { return settings.WeatherEntities() },
-		CamerasPage:     func() shell.View { return cameras.Get().Page() },
-		DoorbellPage:    func() shell.View { return doorbell.View().Page() },
-		Player:          media.Get(),
-		PlayerPage:      media.Page,
+		WeatherPage:  func() shell.View { return settings.WeatherPage() },
+		CamerasPage:  func() shell.View { return cameras.Get().Page() },
+		DoorbellPage: func() shell.View { return doorbell.View().Page() },
+		Player:       media.Get(),
+		PlayerPage:   media.Page,
 		BluetoothSources: func() shell.View {
 			return sharedsettings.BluetoothSourcesPage(a2dp.Get(), featureshell.Get())
 		},
@@ -158,9 +158,11 @@ var Get = sync.OnceValue(func() *screens.App {
 		extendAlarms,
 		extendAirPlay,
 		extendApps,
+		extendBrowser,
 		extendCalendar,
 		extendCalls,
 		extendCameras,
+		extendForecast,
 		extendIPTV,
 		extendJellyfin,
 		extendLock,

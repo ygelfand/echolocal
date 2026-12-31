@@ -3,6 +3,7 @@
 package settings
 
 import (
+	"github.com/ygelfand/libcountertop/pkg/display/browserapp"
 	"github.com/ygelfand/libcountertop/pkg/display/iptvapp"
 	"github.com/ygelfand/libcountertop/pkg/display/jellyfinapp"
 	"github.com/ygelfand/libcountertop/pkg/display/plexapp"
@@ -17,6 +18,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/a2dp"
 	"github.com/ygelfand/echolocal/internal/feature/airplay"
 	"github.com/ygelfand/echolocal/internal/feature/bluetooth"
+	"github.com/ygelfand/echolocal/internal/feature/browser"
 	"github.com/ygelfand/echolocal/internal/feature/chromecast"
 	"github.com/ygelfand/echolocal/internal/feature/iptv"
 	"github.com/ygelfand/echolocal/internal/feature/jellyfin"
@@ -85,6 +87,12 @@ func featuresPage() *sharedshell.Page {
 				Key: "features.stremio",
 				Page: func() sharedshell.View {
 					return stremioapp.SettingsPage(stremio.Get(), shell.Get())
+				},
+			},
+			{
+				Key: "features.browser",
+				Page: func() sharedshell.View {
+					return browserapp.SettingsPage(browser.Get(), shell.Get())
 				},
 			},
 			{

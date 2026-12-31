@@ -30,6 +30,7 @@ import lights from '../../../assets/screens/home-lights.webp';
 import recipes from '../../../assets/screens/app-recipes.webp';
 import recipesDish from '../../../assets/screens/app-recipes-dish.webp';
 import recipesCook from '../../../assets/screens/app-recipes-cook.webp';
+import weather from '../../../assets/screens/app-weather.webp';
 import radar from '../../../assets/screens/app-radar.webp';
 import youtube from '../../../assets/screens/app-youtube.webp';
 import calendar from '../../../assets/screens/app-calendar.webp';
@@ -50,6 +51,7 @@ minutes without a touch; **Photos** stays open.
 | **Intercom** | `calls` | [Calls](/features/intercom/) to other devices |
 | **Alarms** | `alarms` | [Alarms](/features/messages/#alarms) with a wake light |
 | **Radio** | `radio` | Internet radio |
+| **Weather** | `forecast` | The coming hours and days as one [moving picture](#weather) |
 | **Radar** | `radar` | Animated weather radar |
 | **Calendar** | `calendar` | Upcoming events from Home Assistant calendars |
 | **Shopping list** | `shopping` | A Home Assistant to-do list |
@@ -70,6 +72,7 @@ minutes without a touch; **Photos** stays open.
 | **Cast** | `cast` | Control what's [playing on other Cast devices](/features/music/#cast-to-another-device) |
 | **Recipes** | `recipes` | [Recipes](#recipes) from your Mealie server, with a step-by-step cook mode |
 | **Timers** | `timers` | Your [timers](/features/voice/#timers) |
+| **Browser** | `browser` | [Any web page](#browser), and the ones you save |
 
 ## Open an app from Home Assistant
 
@@ -86,6 +89,50 @@ The action name comes from the device's name: a device named Kitchen has
 `esphome.kitchen_open_app`. Use it from a dashboard card's tap action or from an automation, for
 example to open **Media** when music starts. An unknown app fails with the list of IDs the
 device has.
+
+## Web apps
+
+Up to six web pages can become apps of their own. They show in **Apps**, can be starred into the
+dock, and open full screen without the browser's bar. Use them for pages you open often, like a
+Grafana dashboard, a transit board or a school menu.
+
+There are two ways to add one:
+
+- **On the device**: save the page in the [browser](#browser), then switch on **Show as an app**
+  under **Settings → Connected services → Browser → Saved pages**.
+- **On the [web page](/use/web/#settings)**: fill in a tab in the **Web apps** section.
+  - **Address**: the page the app opens, like `example.com` or `192.168.1.20:3000`. Empty removes
+    the app
+  - **Name**: the app's name in **Apps** and the dock. Empty uses the site's
+  - **Icon**: picked from a list; **Default** uses `mdi:web`
+
+Their IDs for the **open app** action are `web1` to `web6`.
+
+## Browser
+
+Type an address or a search in the field at the top. The bar on a page has back, reload, home, the
+address and a star, and slides away as you scroll down.
+
+- **The star** saves a page to the start page. Tap it again to remove it.
+- **Home** goes back to the start page and closes the page you were on.
+- **There are no tabs.** Links that want a new window open in the same one.
+- **Sound** follows the media volume. A page that plays sound keeps the screen saver away.
+- **Downloads and printing** aren't available, and sites can't use the camera, microphone or
+  location. PDFs open as a page.
+
+You stay signed in to sites after a restart, so anyone at the screen can use those accounts.
+**Clear browsing data** signs out of all of them. No history is kept.
+
+Some things don't work: sites that ask for a password in the browser's own pop-up, date and color
+pickers, and some "Sign in with…" windows. Heavy pages can stutter.
+
+Settings are under **Settings → Connected services → Browser**:
+
+| Setting | What it does | Default |
+|---|---|---|
+| Search engine | DuckDuckGo, Google or Bing | DuckDuckGo |
+| Saved pages → | Rename, change or remove a page, or show it as an app | |
+| Clear browsing data | Signs out of every site and restarts the web engine. Dashboards reload and a cast stops; saved pages stay | |
 
 ## Media
 
@@ -123,10 +170,28 @@ station browsers; choosing a station starts playback.
 
 <Image src={radio} alt="The Radio app's Popular station browser" />
 
+## Weather
+
+The next 24 hours in one picture (18 in portrait). The sky goes from day to night with your sunrise
+and sunset, clouds, rain and snow are drawn at the hours they're expected, and the line across it is
+the temperature. Under it are rain, wind, humidity and UV.
+
+<Image src={weather} alt="The Weather app on a snowy day: snow falling through the hours, sunrise and sunset, the temperature line, rain, wind and humidity, and the week below" />
+
+- **Drag** across the picture to read any hour. It goes back to now when you let go.
+- **Tap a day** along the bottom to see it from midnight to midnight. Tap it again to go back.
+- **The gear** opens the [weather settings](/use/settings/#weather-1).
+
+Open it from the apps screen or by tapping the weather card on the dashboard.
+
+What it shows depends on the weather entity picked under **Forecast**. A detail your weather service
+doesn't give is left out. Past the last hour it forecasts, the temperature line is drawn faintly from
+the day's low and high. Units are the ones Home Assistant uses for that weather entity.
+
 ## Radar
 
 An animated loop of rain and clouds around your home, with a short-range forecast. Under
-**Settings → Dashboard → Weather**:
+**Settings → Home control → Weather**:
 
 - **Radar source**: **Auto**, **NWS** (US only) or **RainViewer**
 - **Radar starting range**: 50 to 800 miles, default 200

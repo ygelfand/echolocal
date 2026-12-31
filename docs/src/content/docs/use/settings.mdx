@@ -93,6 +93,7 @@ The Wi‑Fi network, IP and MAC address, router and DHCP lease, all read-only. C
 | Bluetooth proxy → | A [Bluetooth LE proxy](/features/bluetooth/) for Home Assistant, and how much radio time it spends scanning: 9, 5, 2 or 1% | Off, 9% | `switch.<device>_bluetooth_proxy`, `select.<device>_bluetooth_scanning` |
 | Bluetooth speaker → | Play from a phone over Bluetooth, and choose between connected devices ([Music and casting](/features/music/#bluetooth-speaker)) | Off | `switch.<device>_bluetooth_speaker` |
 | Camera stream → | RTSP and ONVIF, with a username and password ([below](#camera-stream)) | Off | `switch.<device>_camera_rtsp_server` |
+| Browser → | Search engine, saved pages and browsing data for the [browser](/features/apps/#browser) | | |
 
 ### Camera stream
 
@@ -216,16 +217,14 @@ What the page holds depends on the mode ([Dashboards](/use/dashboards/)).
 
 <Image src={sub_weather} alt="The Weather page on an Echo Show 8" class="screen" />
 
-The card needs a weather entity, picked under [Home control → Weather](#home-control).
+How the weather card looks on the dashboard. Where the weather comes from, alerts and the radar are under
+[Home control → Weather](#weather-1).
 
 | Setting | What it does | Choices | Default | Entity |
 |---|---|---|---|---|
 | Show on dashboard | | | On | `switch.<device>_screen_weather_on_dashboard` |
 | Look | | Compact, Stack, Icon, Words, Card, Detail | Compact | `select.<device>_screen_dashboard_weather_look` |
 | Animate | Animated weather icons and backgrounds | | On | `switch.<device>_screen_animate_dashboard_weather` |
-| Weather alerts | Severe and extreme US warnings from the National Weather Service replace the card until dismissed | | Off | `switch.<device>_screen_weather_alerts` |
-| Radar source | Where the [Radar app](/features/apps/#radar) gets its images | Auto, NWS, RainViewer | Auto | `select.<device>_screen_radar_source` |
-| Radar starting range | The radar's first zoom | 50, 100, 200, 300, 400, 600, 800 mi | 200 mi | `select.<device>_screen_radar_starting_range` |
 | Themed colors | Use the theme's colors instead of weather colors | | Off | `switch.<device>_screen_themed_dashboard_weather_colors` |
 | Vertical position, Horizontal position, Size | Where the card sits | Top/Center/Bottom, Left/Center/Right, Nano–Large | Top, Right, Small | `select.<device>_screen_dashboard_weather_vertical_position`, `select.<device>_screen_dashboard_weather_horizontal_position`, `select.<device>_screen_dashboard_weather_size` |
 
@@ -246,7 +245,7 @@ Under **Settings → Display → Screen saver**.
 | Vertical position, Horizontal position | | Top/Center/Bottom or Random; Left/Center/Right or Random | Random, Random | `select.<device>_screen_idle_clock_vertical_position`, `select.<device>_screen_idle_clock_horizontal_position` |
 | Size | | Nano–Large | Large | `select.<device>_screen_idle_clock_size` |
 | Backing | What sits behind the clock: a soft shade or a card | None, Shade, Card | None | `select.<device>_screen_idle_clock_backing` |
-| Weather → | The screen saver's own weather card: show on screen saver (off by default), look, animate, themed colors, placement, and the alert and radar settings above | | | `switch.<device>_screen_weather_on_screen_saver`, `weather_saver_*` |
+| Weather → | The screen saver's own weather card: show on screen saver (off by default), look, animate, themed colors, placement| | | `switch.<device>_screen_weather_on_screen_saver`, `weather_saver_*` |
 | Visual label | Text some visuals show, up to 32 characters | | EchoLocal | `text.<device>_screen_visual_label` |
 | Wake gesture | What wakes the screen saver by touch, night mode included. With anything but Tap, other touches on the screen saver are ignored | Tap or Double tap with 1–5 fingers; Hold or Swipe up, down, left or right with 2–5 fingers; Pinch in, Pinch out | Tap | `select.<device>_screen_wake_gesture` |
 | Night mode → | [Below](#night-mode) | | | |
@@ -277,7 +276,7 @@ are Home Assistant entities.
 | Setting | What it does | Default |
 |---|---|---|
 | Enable home control | Use Home Assistant for the dashboard, lights, cameras and the rest of this page | On |
-| Weather | The Home Assistant weather entity for the weather card and alerts | None |
+| Weather → | Where the weather comes from, alerts and the radar ([below](#weather-1)) | |
 | Shopping list | A Home Assistant to-do list, and **Show completed items** | None, Off |
 | Calendar | Calendars to show, and **Days to show**: 3, 7 or 14 | None, 7 |
 | Cameras | The [Cameras app](/features/apps/#cameras): **Dashboard tab** (`switch.<device>_dashboard_tab`), which cameras, **Thumbnail size** (`number.<device>_thumbnail_size`), **Refresh** (`number.<device>_refresh`), **Auto paginate** (`number.<device>_auto_paginate`) and **Home Assistant URL** (`text.<device>_home_assistant_url`) | Off, all cameras, 3, 5 s, Off, empty |
@@ -285,6 +284,20 @@ are Home Assistant entities.
 | Home alarm | The alarm panel, its look, zones, when it takes over the screen, and a dashboard tab ([Home alarm](/features/home-alarm/)) | Keypad |
 | Thermostat | Up to four thermostats, their look, and a dashboard tab ([Thermostat](/features/thermostat/)) | Dial |
 | YouTube TV | The [TV app](/features/apps/#tv): **Default TV**, and **Favorites**, the channels listed first in its guide | The device when it's one of the TVs, no favorites |
+
+### Weather
+
+The gear in the [Weather app](/features/apps/#weather) opens this page too.
+
+| Setting | What it does | Choices | Default | Entity |
+|---|---|---|---|---|
+| Current conditions → | The Home Assistant weather entity for the weather now: the weather card, and the top of the Weather app | Your weather entities | The first one found | `null` |
+| Forecast → | The weather entity the Weather app's hours and days and the calendar's daily weather come from. The list shows which forecasts each one has: daily, twice daily or hourly | Your weather entities with a forecast | One with a daily forecast | `null` |
+| Weather alerts | Severe and extreme US warnings from the National Weather Service replace the card until dismissed | | Off | `switch.<device>_screen_weather_alerts` |
+| Radar source | Where the [Radar app](/features/apps/#radar) gets its images | Auto, NWS, RainViewer | Auto | `select.<device>_screen_radar_source` |
+| Radar starting range | The radar's first zoom | 50, 100, 200, 300, 400, 600, 800 mi | 200 mi | `select.<device>_screen_radar_starting_range` |
+| On the dashboard → | How the weather card looks on the [dashboard](#weather) | | | |
+| On the screen saver → | How it looks on the [screen saver](#screen-saver) | | | |
 
 <Image src={tvFavorites} alt="YouTube TV favorites: every channel with its logo and a switch" />
 

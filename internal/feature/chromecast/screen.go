@@ -26,6 +26,7 @@ import (
 	"github.com/ygelfand/echolocal/internal/feature/message"
 	"github.com/ygelfand/echolocal/internal/feature/timesync"
 	"github.com/ygelfand/echolocal/internal/hardware/display"
+	"github.com/ygelfand/echolocal/internal/hardware/speaker"
 	"github.com/ygelfand/echolocal/internal/layout"
 	"github.com/ygelfand/echolocal/internal/ui"
 )
@@ -78,6 +79,8 @@ var host = sync.OnceValue(func() *engine.Host {
 		WatchZone: timesync.Get().WatchZone,
 		Tuning:    Tuning(),
 		Driver:    engine.FindDriver(),
+		Sound:     speaker.Get().Lane(config.StreamMedia),
+		Rate:      speaker.Rate,
 	})
 })
 
